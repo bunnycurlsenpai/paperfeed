@@ -30,7 +30,7 @@ function toast(m, ms = 2600) { const t = $('#toast'); try { t.hidePopover(); } c
 
 /* ---------- saved state (this browser only) ---------- */
 const KEY = 'paperfeed.v1';
-const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '', relay: '', relayKey: '', journals: [], uni: '' });
+const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '', relay: '', relayKey: '', journals: [], uni: '', digest: '' });
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(o) {
   const b = blank(); if (!isObj(o)) return b; if (o.relay && !/^https:\/\/[^\s?#]+$/.test(o.relay)) o.relay = ''; if (o.uni && !/^https:\/\/\S+$/.test(o.uni)) o.uni = '';
@@ -261,6 +261,30 @@ const seenIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) timers.set(id, setTimeout(() => { S.seen[id] = Date.now(); save(); seenIO.unobserve(e.target); }, 1500));
 }), { threshold: .5 });
 
+/* ---------- weekly digest ---------- */
+let dgIndex = null, dgDate = '';
+const longDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
+async function digestFile(name) { const r = await fetch(`digests/${name}?t=${Math.floor(Date.now() / 3e5)}`, { signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error('The digest could not be loaded. Try again shortly.'); return r.json(); }
+async function digestDot() { try { dgIndex = await digestFile('index.json') || []; } catch { return; } $('#nav a[href="#digest"]').classList.toggle('dot', !!dgIndex[0] && dgIndex[0].date > S.digest); }
+async function viewDigest() {
+  const live = () => view === 'digest'; $('#main').innerHTML = loading('Opening the digest…');
+  try {
+    dgIndex = await digestFile('index.json') || []; if (!live()) return;
+    if (!dgIndex.length) { $('#main').innerHTML = '<section class="sec"><h1>Weekly digest</h1><p>The first digest has not been published yet. New ones arrive every Monday.</p></section>'; return; }
+    const date = dgIndex.some(i => i.date === dgDate) ? dgDate : dgIndex[0].date, d = await digestFile(date + '.json'); if (!live()) return; if (!d) throw new Error('That digest is missing.');
+    const mine = p => !S.journals.length || S.journals.some(j => j.id === p.issn), list = d.papers.filter(mine), left = d.papers.length - list.length, shown = new Set(list.map(p => p.doi));
+    d.papers.forEach(p => { if (p.paper.paperId) put({ ...p.paper }); });
+    const open = p => p.paper.paperId ? `<button data-a="open" data-id="${esc(p.paper.paperId)}">${esc(p.paper.title)}</button>` : `<a href="https://doi.org/${esc(encodeURI(p.doi))}" target="_blank" rel="noopener">${esc(p.paper.title)}</a>`;
+    const tops = (d.highlights || []).map(h => ({ ...h, p: list.find(p => p.doi === h.doi.toLowerCase()) })).filter(h => h.p), names = [...new Set(list.map(p => p.journal))];
+    $('#main').innerHTML = `<section class="dg"><h1>Weekly digest</h1><div class="bar"><span>${list.length} new paper${list.length === 1 ? '' : 's'} from ${names.length} journal${names.length === 1 ? '' : 's'}</span>${dgIndex.length > 1 ? `<select id="dgpick" aria-label="Choose a week">${dgIndex.map(i => `<option value="${esc(i.date)}"${i.date === date ? ' selected' : ''}>${esc(longDay(i.date))}</option>`).join('')}</select>` : `<span>${esc(longDay(date))}</span>`}</div>
+<p class="tldr">${esc(d.intro)}</p>${tops.length ? `<h2>Worth reading in full</h2>${tops.map(h => `<div class="top"><h3>${open(h.p)}</h3><p>${esc(h.why)}</p></div>`).join('')}` : ''}</section>
+${names.map(n => `<section class="dgj"><h2>${esc(n)}</h2>${list.filter(p => p.journal === n).map(p => `<article class="card"><h3>${open(p)}</h3><p class="by">${byline(p.paper)}</p><p class="meta">${esc(when(p.paper))}</p><p class="tldr"><span>${esc(p.headline)}</span></p>
+${p.question ? `<details><summary>Read the summary</summary><dl>${[['question', 'What they asked'], ['method', 'What they did'], ['findings', 'What they found'], ['matters', 'Why it matters']].filter(([k]) => p[k]).map(([k, t]) => `<dt>${t}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl></details>` : ''}${p.paper.paperId ? acts(p.paper) : ''}</article>`).join('')}</section>`).join('')}
+<p class="meta" style="padding:20px 0">Summaries are written by AI, ${d.papers.some(p => p.basis === 'full text') ? 'mostly from abstracts' : 'from the abstracts'}, and can be wrong. Check the paper before citing it.${left ? ` ${left} more from journals you do not follow ${left === 1 ? 'is' : 'are'} hidden.` : ''}</p>`;
+    if (date > S.digest) { S.digest = date; save(); } digestDot();
+  } catch (e) { if (live()) $('#main').innerHTML = failed(e, 'retrydigest'); }
+}
+
 /* ---------- search ---------- */
 let F = { mode: 'papers', q: '', sort: 'relevance', fields: [], types: [], from: '', to: '', cites: '', venue: '', pdf: false, open: false }, R = null;
 const nFilters = () => F.fields.length + F.types.length + [F.from || F.to, F.cites, F.venue, F.pdf].filter(Boolean).length;
@@ -379,7 +403,7 @@ ${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<section c
 <section class="sec"><h2>PDF relay</h2><p>${S.relay ? 'Connected. Read now also fetches free PDFs from publisher and university sites.' : 'Lets Read open many more free PDFs, through a small helper on your own free Cloudflare account. <a href="relay.html" target="_blank" rel="noopener">Set it up</a> on a computer, then enter its address and password here.'}</p><form id="rf"><label class="f">Address<input id="rurl" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(S.relay)}"></label><label class="f" style="margin:12px 0">Password<input id="rkey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(S.relayKey)}"></label><button class="btn">Save and test</button></form></section>
 <section class="sec"><h2>Adding papers to Paperpile</h2><p>Tap Paperpile on any paper and pick the Paperpile app from the list your iPhone shows. If it is not there, swipe the row of apps to the end, tap More and switch Paperpile on.</p></section>
 <section class="sec"><h2>Backup</h2><p>Your topics, library and notes live only in this browser. Download a backup now and then, or to move to another device. Your access key and relay password are not included.</p><div class="row"><button class="btn alt" data-a="backup">Download backup</button><button class="btn alt" data-a="restore">Restore backup</button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
-<p class="meta" style="padding:20px 0">Version 5. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
+<p class="meta" style="padding:20px 0">Version 6. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
 }
 function viewSetup() {
   $('#main').innerHTML = `<section class="sec"><h1>What do you want to keep up with?</h1><p>Add a few topics the way you would type them into a search. Three to six makes a good mix.</p>${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<p><strong>On iPhone, install it first:</strong> in Safari tap Share, then Add to Home Screen, and set up your topics in the app that appears there.</p>' : ''}${topicForm}${topicChips()}</section>
@@ -475,7 +499,7 @@ function route() {
   const h = location.hash.slice(1), m = h.match(/^(paper|author|read)-(.+)$/);
   if (m) { if (!view) base('feed'); let id = m[2]; try { id = decodeURIComponent(id); } catch {} m[1] === 'paper' ? showPaper(id) : m[1] === 'read' ? showReader(id) : showAuthor(id, names[id]); return; }
   sheet = null; depth = 0; leave(); if ($('#sheet').open) { $('#sheet').close(); if (view === (h || 'feed')) { if (view === 'library') viewLibrary(); return; } }
-  base(['feed', 'search', 'library', 'you'].includes(h) ? h : 'feed');
+  base(['feed', 'digest', 'search', 'library', 'you'].includes(h) ? h : 'feed');
 }
 function base(v) {
   if (view === 'feed' && feed) feed.y = scrollY;
@@ -483,7 +507,7 @@ function base(v) {
   $('#nav').hidden = !S.setup; $('#goalpill').hidden = !S.setup;
   if (!S.setup) return viewSetup();
   if (v !== 'feed') scrollTo(0, 0);
-  ({ feed: viewFeed, search: viewSearch, library: viewLibrary, you: viewYou })[v]();
+  ({ feed: viewFeed, digest: viewDigest, search: viewSearch, library: viewLibrary, you: viewYou })[v]();
 }
 const redraw = () => { const y = scrollY; S.setup ? viewYou() : viewSetup(); scrollTo(0, y); };
 function resetFeed() { feed = null; try { localStorage.removeItem(STOCK); } catch {} save(); }
@@ -516,6 +540,7 @@ const A = {
     if (navigator.share) { try { await navigator.share({ url }); } catch { return; } } else await copy(url, "Link copied. Paste it into Paperpile's Add Papers search.");
     S.pile[id] = 2; save(); learn(id); document.querySelectorAll('[data-a=pile]').forEach(e => { if (e.dataset.id === id) e.outerHTML = pileBtn(id); });
   },
+  retrydigest: () => viewDigest(),
   ntu: () => { S.uni = NTU; save(); redraw(); toast('NTU access is on.'); },
   perset: () => { for (const [id, name, focus] of PERSET) if (!S.journals.some(j => j.id === id)) S.journals.push({ id, name, focus }); resetFeed(); redraw(); toast('Journals added to your feed.'); },
   deljournal: b => { S.journals = S.journals.filter(j => j.id !== b.dataset.id); resetFeed(); redraw(); },
@@ -588,6 +613,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   if (e.target.dataset.j) { const j = S.journals.find(x => x.id === e.target.dataset.j); if (j) { j.focus = e.target.value; resetFeed(); } }
+  if (e.target.id === 'dgpick') { dgDate = e.target.value; scrollTo(0, 0); viewDigest(); }
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); redraw(); }
   if (e.target.id === 'sort') { grab(); if (F.q) startSearch(); }
   if (e.target.id === 'bibfile' && e.target.files[0]) importBib(await e.target.files[0].text());
@@ -600,7 +626,7 @@ $('#sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); 
 $('#sheet').addEventListener('close', () => { if (stale) { stale = false; if (view === 'feed') { scrollTo(0, 0); viewFeed(); } } });
 addEventListener('hashchange', route);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-pill(); route();
+pill(); route(); digestDot();
 // First run of this version: learn from what was already saved, liked and opened.
 if (S.setup && !Taste.count()) {
   Object.keys(S.saved).forEach(learn);

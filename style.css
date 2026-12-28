@@ -114,3 +114,8 @@ label.f>*{margin-top:5px;font-weight:400}
 #sb:has(.pages){overflow-x:auto;background:var(--fill)}.pages{margin:auto}.pg{background:#fff;margin-bottom:8px;width:100%}.pg canvas{display:block;width:100%;height:100%}
 .note .alt{background:var(--bg)}
 .jr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.jr span{flex:1;font-size:15px;line-height:1.35}.jr small{display:block;color:var(--soft);font-size:13px}.jr select{width:auto;font-size:16px;padding:6px 8px;max-width:150px}.jr>button:not(.btn){width:44px;height:44px;font-size:22px;color:var(--soft)}
+#nav a{position:relative}#nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--like)}
+@media(min-width:900px){#nav .dot::after{left:28px}}
+.dg{padding-top:22px}.dg h2{margin-top:26px}.dg .bar{margin-top:8px}.top{padding:14px 0;border-bottom:1px solid var(--line)}.top p{margin:6px 0 0}.top h3,.dgj h3{font-size:19px}.dg h3 button,.dgj h3 button{font:inherit;text-align:left}
+.dgj{padding-top:34px}.dgj>h2{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+summary{color:var(--pen);font-weight:500;padding:12px 0;cursor:pointer}dl{margin:0 0 8px}dt{font-weight:600;margin-top:12px}dt:first-child{margin-top:0}dd{margin:2px 0 0}
