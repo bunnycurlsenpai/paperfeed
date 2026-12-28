@@ -61,24 +61,48 @@ const Reader = (() => {
     return { refs, html: kids(body, 1) + (list.length ? `<h2>References</h2><ol class="refs">${list.map(r => `<li>${esc(r.t)}${r.doi ? ` <a href="https://doi.org/${esc(encodeURI(r.doi))}" target="_blank" rel="noopener">Link</a>` : ''}</li>`).join('')}</ol>` : '') };
   }
 
-  async function bytes(url, tick) {
-    const r = await grab(url, 90000); if (!r.ok) throw new Error('not available');
+  async function bytes(url, tick, relay) {
+    const r = relay ? await fetch(`${relay.url}?url=${encodeURIComponent(url)}`, { headers: { 'X-Relay-Key': relay.key }, signal: AbortSignal.timeout(90000) }) : await grab(url, 90000);
+    if (!r.ok) throw Object.assign(new Error('not available'), { locked: relay && r.status === 401 });
     const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let n = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; if (n > 12e7) throw new Error('too large'); tick?.(total ? `${Math.min(99, Math.round(n / total * 100))}%` : `${(n / 1e6).toFixed(1)} MB`); }
     const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; }
     if (!new TextDecoder('latin1').decode(b.subarray(0, 1024)).includes('%PDF')) throw new Error('not a PDF'); return b;
   }
 
+  // Other free copies of the same paper, such as one in a university repository.
+  async function copies(p) {
+    const doi = p.externalIds?.DOI; if (!doi) return [];
+    try {
+      const r = await grab(`https://api.openalex.org/works/doi:${encodeURIComponent(doi)}?select=best_oa_location,locations`, 9000); if (!r.ok) return [];
+      const j = await r.json(), l = [j.best_oa_location, ...(j.locations || [])].filter(x => x?.is_oa); return [...l.map(x => x.pdf_url), ...l.map(x => x.landing_page_url)].filter(Boolean);
+    } catch { return []; }
+  }
   /* Finds readable full text for a paper: {html,refs} or {pdf} or null. */
-  async function find(p, tick) {
+  const recent = new Map();                            // articles already opened, so reopening is instant
+  async function find(p, tick, relay) {
+    if (recent.has(p.paperId)) return recent.get(p.paperId);
     const x = p.externalIds || {}, tryPdf = async u => { try { return { pdf: await bytes(u, tick) }; } catch { return null; } };
-    let rec = null; try { rec = await record(p); } catch { /* next source */ }
-    const pmc = rec?.pmcid || (x.PubMedCentral ? 'PMC' + String(x.PubMedCentral).replace(/\D/g, '') : '');
-    for (const id of [pmc, rec?.source === 'PPR' ? rec.id : ''].filter(Boolean)) {
-      try { const r = await grab(EPMC + encodeURIComponent(id) + '/fullTextXML'); if (r.ok) { const a = article(await r.text(), pmc); if (a) return a; } } catch { /* next source */ }
-    }
+    let rec = null; const own = x.PubMedCentral ? 'PMC' + String(x.PubMedCentral).replace(/\D/g, '') : '';
+    if (!own) try { rec = await record(p); } catch { /* next source */ }
+    const pmc = own || rec?.pmcid || '';
+    let slow = false;
+    const text = (async () => {
+      for (const id of [pmc, rec?.source === 'PPR' ? rec.id : ''].filter(Boolean)) {
+        try { const r = await grab(EPMC + encodeURIComponent(id) + '/fullTextXML', 45000); if (r.ok) { const a = article(await r.text(), pmc); if (a) { if (recent.size > 7) recent.delete(recent.keys().next().value); recent.set(p.paperId, a); return a; } } else if (r.status >= 500 || r.status === 429) slow = true; } catch { slow = true; }
+      }
+      return null;
+    })();
+    // Europe PMC can take half a minute; after a few seconds, look for a PDF as well.
+    const first = await Promise.race([text, new Promise(r => setTimeout(r, 8000))]); if (first) return first;
     if (x.ArXiv) { const r = await tryPdf('https://arxiv.org/pdf/' + encodeURI(x.ArXiv)); if (r) return r; }
-    const u = web(p.openAccessPdf?.url).replace(/^http:/i, 'https:'); return u ? tryPdf(u) : null;
+    const u = web(p.openAccessPdf?.url).replace(/^http:/i, 'https:'); let locked = false;
+    if (!relay) { if (u) { const r = await tryPdf(u); if (r) return r; } }
+    else {
+      const seen = new Set([u, ...await copies(p)].filter(web).map(x => x.replace(/^http:/i, 'https:')));
+      for (const c of [...seen].slice(0, 5)) { if (recent.has(p.paperId)) break; try { return { pdf: await bytes(c, tick, relay) }; } catch (e) { if (e.locked) { locked = true; break; } } }
+    }
+    return await text || (locked ? { locked } : slow ? { slow } : null);
   }
 
   /* ----- PDF pages, drawn only near the screen so long papers do not exhaust the phone ----- */

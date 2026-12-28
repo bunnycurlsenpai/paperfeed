@@ -5,6 +5,7 @@ A daily, scrollable feed of research papers from Semantic Scholar. Plain web pag
 - `index.html`, `style.css`, `app.js`: the app.
 - `taste.js`: learns your interests and ranks the feed, in the browser only.
 - `reader.js`: in-app full text (Europe PMC) and PDFs (arXiv, or a file you choose).
+- `relay.html`, `relay-worker.js`: optional PDF relay for the reader's own Cloudflare account. The password is added when the code is copied and never stored here.
 - `pdfjs/`: Mozilla's PDF.js 5.4.296 (Apache 2.0), unmodified.
 - After changing a script or stylesheet, raise its `?v=` number in `index.html`.
 - `manifest.json`, `icon-*.png`: name and icon for the iPhone Home Screen.

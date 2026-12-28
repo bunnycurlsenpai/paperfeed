@@ -24,10 +24,10 @@ function toast(m, ms = 2600) { const t = $('#toast'); try { t.hidePopover(); } c
 
 /* ---------- saved state (this browser only) ---------- */
 const KEY = 'paperfeed.v1';
-const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '' });
+const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '', relay: '', relayKey: '' });
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(o) {
-  const b = blank(); if (!isObj(o)) return b;
+  const b = blank(); if (!isObj(o)) return b; if (o.relay && !/^https:\/\/[^\s?#]+$/.test(o.relay)) o.relay = '';
   for (const k in b) if (k in o && typeof o[k] === typeof b[k] && Array.isArray(o[k]) === Array.isArray(b[k]) && o[k]) b[k] = o[k];
   b.topics = b.topics.filter(t => typeof t === 'string'); b.fields = b.fields.filter(f => FIELDS.includes(f));
   b.authors = b.authors.filter(a => isObj(a) && a.id);
@@ -350,9 +350,10 @@ function viewYou() {
 <section class="sec"><h2>Authors you follow</h2>${S.authors.length ? `<div class="chips">${S.authors.map(a => `<button class="chip" data-a="author" data-id="${esc(a.id)}" data-n="${esc(a.name)}">${esc(a.name)}</button>`).join('')}</div>` : '<p>Tap an author on any paper, or search for them by name.</p>'}</section>
 ${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<section class="sec"><h2>Put this on your Home Screen</h2><p>In Safari, tap the Share button, then Add to Home Screen. Do this before you build up a library: the Home Screen app keeps its own separate data.</p></section>' : ''}
 <section class="sec"><h2>Semantic Scholar access key</h2><p>Optional. Without one you share a busy free service and may see waits. Request a free key from <a href="https://www.semanticscholar.org/product/api#api-key-form" target="_blank" rel="noopener">Semantic Scholar</a> and paste it here. It stays in this browser and is sent only to Semantic Scholar.</p><form id="kf" class="row"><input id="key" type="password" autocomplete="off" aria-label="Access key" value="${esc(S.key)}"><button class="btn">Save</button></form></section>
+<section class="sec"><h2>PDF relay</h2><p>${S.relay ? 'Connected. Read now also fetches free PDFs from publisher and university sites.' : 'Lets Read open many more free PDFs, through a small helper on your own free Cloudflare account. <a href="relay.html" target="_blank" rel="noopener">Set it up</a> on a computer, then enter its address and password here.'}</p><form id="rf"><label class="f">Address<input id="rurl" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(S.relay)}"></label><label class="f" style="margin:12px 0">Password<input id="rkey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(S.relayKey)}"></label><button class="btn">Save and test</button></form></section>
 <section class="sec"><h2>Adding papers to Paperpile</h2><p>Tap Paperpile on any paper and pick the Paperpile app from the list your iPhone shows. If it is not there, swipe the row of apps to the end, tap More and switch Paperpile on.</p></section>
-<section class="sec"><h2>Backup</h2><p>Your topics, library and notes live only in this browser. Download a backup now and then, or to move to another device. The access key is not included.</p><div class="row"><button class="btn alt" data-a="backup">Download backup</button><button class="btn alt" data-a="restore">Restore backup</button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
-<p class="meta" style="padding:20px 0">Version 2. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
+<section class="sec"><h2>Backup</h2><p>Your topics, library and notes live only in this browser. Download a backup now and then, or to move to another device. Your access key and relay password are not included.</p><div class="row"><button class="btn alt" data-a="backup">Download backup</button><button class="btn alt" data-a="restore">Restore backup</button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
+<p class="meta" style="padding:20px 0">Version 3. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
 }
 function viewSetup() {
   $('#main').innerHTML = `<section class="sec"><h1>What do you want to keep up with?</h1><p>Add a few topics the way you would type them into a search. Three to six makes a good mix.</p>${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<p><strong>On iPhone, install it first:</strong> in Safari tap Share, then Add to Home Screen, and set up your topics in the app that appears there.</p>' : ''}${topicForm}${topicChips()}</section>
@@ -385,12 +386,16 @@ async function showReader(id) {
   openSheet(loading('Finding the full text…')); $('.close').innerHTML = `<button class="link" data-a="back">Back</button><span id="rn"></span><button class="btn alt" data-a="smaller" aria-label="Smaller">−</button><button class="btn alt" data-a="bigger" aria-label="Bigger">+</button>`; $('.close').classList.add('rbar'); $('#sheetin').classList.add('reading');
   try { if (!p?.externalIds) p = put(await api(`/graph/v1/paper/${encodeURIComponent(id)}?` + qs({ fields: FULL }))); } catch (e) { if (me === sheet) $('#sb').innerHTML = `<div class="status"><p>${esc(e.message)}</p></div>`; return; }
   if (me !== sheet) return;
-  const full = await Reader.find(p, t => { if (me === sheet && $('#sb .load p')) $('#sb .load p').textContent = `Fetching the PDF… ${t}`; }); if (me !== sheet) return;
+  // Something to read while the full text is on its way.
+  $('#sb').innerHTML = loading('Finding the full text…') + `<div class="doc" style="font-size:${size}px;padding-top:0"><h1>${esc(p.title)}</h1><p class="meta">${meta(p)}</p><h2>Abstract</h2><p id="ab">${p.abstract ? esc(p.abstract) : 'Looking for the abstract…'}</p></div>`; me.text = true; if (!p.abstract) abstractFor(me, p);
+  let full = await Reader.find(p, t => { if (me === sheet && $('#sb .load p')) $('#sb .load p').textContent = `Fetching the PDF… ${t}`; }, S.relay && { url: S.relay, key: S.relayKey }); if (me !== sheet) return;
+  if (full?.locked) { toast('Your relay did not accept the password. Check it under You.', 6000); full = null; }
+  const slow = full?.slow; if (slow) full = null;
   if (full) { markRead(id, 2); if (full.pdf) return drawPdf(me, full.pdf, id); }
   await abstractFor(me, p); if (me !== sheet) return; const url = pdfOf(p);
   me.refs = full?.refs || {}; me.text = true;
   $('#sb').innerHTML = `<div class="doc" style="font-size:${size}px"><h1>${esc(p.title)}</h1><p class="by">${byline(p, 30)}</p><p class="meta">${meta(p)}</p>
-${full ? '' : `<div class="note"><strong>${url ? "This PDF can't be shown inside Paperfeed." : 'No free full text was found for this paper.'}</strong><p>${url ? 'Its website blocks other apps, or did not respond. Open it below. To read it here instead, save it to Files, come back and choose it.' : 'If you have access through your university, get the PDF from the publisher, save it to Files, then choose it here.'}</p><div class="row">${url || p.externalIds?.DOI ? `<a class="btn" data-a="read" data-id="${esc(id)}" href="${esc(url || 'https://doi.org/' + encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">${url ? 'Open PDF' : 'Open publisher page'}</a>` : ''}<button class="btn alt" data-a="pickpdf">Choose a PDF</button></div><input id="pdffile" type="file" accept="application/pdf,.pdf" hidden></div>`}
+${full ? '' : `<div class="note"><strong>${slow ? 'Europe PMC has this article but is not answering right now.' : url ? "This PDF can't be shown inside Paperfeed." : 'No free full text was found for this paper.'}</strong><p>${url ? (S.relay ? 'Its website refused the relay too. ' : 'Its website blocks other apps, or did not respond. ') + 'Open it below. To read it here instead, save it to Files, come back and choose it.' : 'If you have access through your university, get the PDF from the publisher, save it to Files, then choose it here.'}</p><div class="row">${slow ? '<button class="btn" data-a="retryread">Try again</button>' : ''}${url || p.externalIds?.DOI ? `<a class="btn" data-a="read" data-id="${esc(id)}" href="${esc(url || 'https://doi.org/' + encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">${url ? 'Open PDF' : 'Open publisher page'}</a>` : ''}<button class="btn alt" data-a="pickpdf">Choose a PDF</button></div><input id="pdffile" type="file" accept="application/pdf,.pdf" hidden></div>`}
 <h2>Abstract</h2><p>${p.abstract ? esc(p.abstract) : 'No abstract is available for this paper.'}</p>${full?.html || ''}</div>`;
   if (full) resume(me, id);
 }
@@ -470,6 +475,7 @@ const A = {
   back: () => depth > 0 ? history.back() : closeSheet(),
   read: b => markRead(b.dataset.id, 2),
   fulltext: b => goto('read-' + encodeURIComponent(b.dataset.id)),
+  retryread: () => showReader(sheet.read),
   bigger: () => resize(1), smaller: () => resize(-1), pickpdf: () => $('#pdffile').click(),
   cited: b => { const x = sheet?.refs?.[b.dataset.r]; if (x) toast(x.t, 6000); },
   pile: async b => {
@@ -505,18 +511,31 @@ const A = {
   deltopic: b => { S.topics.splice(+b.dataset.i, 1); resetFeed(); redraw(); },
   field: b => { flip(S.fields, b.dataset.v); resetFeed(); b.setAttribute('aria-pressed', S.fields.includes(b.dataset.v)); },
   start: () => { if ($('#topic').value) addTopic($('#topic').value); if (!S.topics.length && !S.fields.length) return toast('Add a topic or choose a field first.'); S.setup = true; resetFeed(); scrollTo(0, 0); base('feed'); },
-  backup: () => { const { key, ...rest } = S; download(`paperfeed-backup-${iso(new Date())}.json`, JSON.stringify({ ...rest, taste: Taste.dump() }), 'application/json'); },
+  backup: () => { const { key, relay, relayKey, ...rest } = S; download(`paperfeed-backup-${iso(new Date())}.json`, JSON.stringify({ ...rest, taste: Taste.dump() }), 'application/json'); },
   restore: () => $('#file').click(),
   rel: b => { sheet.tab = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); related(sheet); },
   cite: async b => { const id = b.dataset.id; try { if (!P.get(id)?.citationStyles) { toast('Fetching the citation…'); put((await api('/graph/v1/paper/batch?fields=paperId,citationStyles', { ids: [id] }))[0]); } const c = P.get(id)?.citationStyles?.bibtex; c ? copy(c, 'BibTeX citation copied.') : toast('No citation is listed for this paper.'); } catch (e) { toast(e.message); } },
   share: b => { const p = P.get(b.dataset.id), url = pageOf(p); if (navigator.share) navigator.share({ title: p.title, url }).catch(() => {}); else copy(url, 'Link copied.'); }
 };
+async function connectRelay() {
+  const raw = $('#rurl').value.trim(), key = $('#rkey').value.trim().toLowerCase();
+  if (!raw) { S.relay = S.relayKey = ''; save(); redraw(); return toast('Relay removed.'); }
+  let url; try { const u = new URL(/^https?:/i.test(raw) ? raw : 'https://' + raw); if (u.protocol !== 'https:' || !u.hostname.includes('.')) throw 0; url = u.origin + '/'; } catch { return toast('That does not look like a web address.'); }
+  toast('Testing the relay…');
+  try {
+    const r = await fetch(url + '?test=1', { headers: { 'X-Relay-Key': key }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 401) return toast('The relay is running, but the password is different. Check it against the setup page.', 6000);
+    if (!r.ok || (await r.json()).message !== 'ok') throw 0;
+  } catch { return toast('No Paperfeed relay answered at that address. Check that you pasted the code and deployed it.', 6000); }
+  S.relay = url; S.relayKey = key; save(); redraw(); toast('Relay connected.');
+}
 let stale = false;
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b); else if (e.target === $('#sheet')) closeSheet(); });
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'tf') { if (addTopic($('#topic').value)) { redraw(); $('#topic').focus(); } }
   if (e.target.id === 'sf') { grab(); $('#q').blur(); startSearch(); }
+  if (e.target.id === 'rf') connectRelay();
   if (e.target.id === 'kf') { S.key = $('#key').value.trim(); save(); toast(S.key ? 'Key saved in this browser.' : 'Key removed.'); }
 });
 document.addEventListener('input', e => {
@@ -529,7 +548,7 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'bibfile' && e.target.files[0]) importBib(await e.target.files[0].text());
   if (e.target.id === 'pdffile' && e.target.files[0]) { const me = sheet; $('#sb').style.fontSize = ''; markRead(me.read, 2); drawPdf(me, new Uint8Array(await e.target.files[0].arrayBuffer()), me.read); }
   if (e.target.id === 'file' && e.target.files[0]) {
-    try { const o = JSON.parse(await e.target.files[0].text()); if (!isObj(o) || !isObj(o.saved) || !Array.isArray(o.topics)) throw 0; const key = S.key; S = clean(o); S.key = key; if (o.taste) Taste.load(o.taste); S.setup = true; Object.values(S.saved).forEach(x => put(x.paper)); resetFeed(); viewYou(); toast('Backup restored.'); } catch { toast('That file is not a Paperfeed backup.'); }
+    try { const o = JSON.parse(await e.target.files[0].text()); if (!isObj(o) || !isObj(o.saved) || !Array.isArray(o.topics)) throw 0; const { key, relay, relayKey } = S; S = clean(o); Object.assign(S, { key, relay, relayKey }); if (o.taste) Taste.load(o.taste); S.setup = true; Object.values(S.saved).forEach(x => put(x.paper)); resetFeed(); viewYou(); toast('Backup restored.'); } catch { toast('That file is not a Paperfeed backup.'); }
   }
 });
 $('#sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
