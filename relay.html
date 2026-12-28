@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set up the PDF relay</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set up the relay</title>
 <meta name="robots" content="noindex"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"><link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"><link rel="stylesheet" href="style.css?v=7">
 <style>main{max-width:680px;margin:auto;padding:40px 20px 80px}ol{padding-left:1.4em}li{padding:10px 0 10px 6px}li::marker{font-weight:600}.pw{font:600 24px/1.3 ui-monospace,Menlo,monospace;background:var(--mark);padding:6px 12px;border-radius:6px;display:inline-block;margin:8px 0;user-select:all}.btn{margin-top:8px}</style></head>
-<body><main><h1>Set up the PDF relay</h1>
-<p>This puts a small helper on your own free Cloudflare account. It fetches free PDFs so Paperfeed can show them. It is easiest on a computer.</p>
+<body><main><h1>Set up the relay</h1>
+<p>This puts a small helper on your own free Cloudflare account. It fetches free PDFs so Paperfeed can show them, and runs the AI behind Ask. It is easiest on a computer.</p>
+<p><strong>Already have the relay?</strong> Open <strong>paperfeed-relay</strong> in Cloudflare and start from step 4. If the password below differs from the one you use now, enter the new one in Paperfeed at step 7.</p>
 <ol>
 <li>Create a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">cloudflare.com</a> and confirm your email. If you are asked to add a website or choose a paid plan, skip it.</li>
 <li>In the Cloudflare menu, open <strong>Workers &amp; Pages</strong> (it may sit under <strong>Compute</strong>), then select <strong>Create application</strong>.</li>
 <li>Choose <strong>Start with Hello World!</strong>, name it <strong>paperfeed-relay</strong>, and select <strong>Deploy</strong>.</li>
 <li>Select <strong>Edit code</strong>. Click inside the code, select all of it and delete it.</li>
 <li>Copy the relay code here, paste it there, then select <strong>Deploy</strong>.<br><button class="btn" id="copy" disabled>Copy relay code</button> <span id="said" role="status"></span></li>
-<li>On your iPhone, open Paperfeed, then <strong>You</strong>, then <strong>PDF relay</strong>. Enter the address Cloudflare shows for it, which ends in <strong>.workers.dev</strong>, and this password:<br><span class="pw" id="pw"></span></li>
-<li>Tap <strong>Save and test</strong>. It should say "Relay connected".</li>
+<li>Switch on the AI: go back to <strong>paperfeed-relay</strong>, open its <strong>Bindings</strong> tab and select <strong>Add binding</strong>. Choose <strong>Workers AI</strong>, type <strong>AI</strong> (two capital letters) as the variable name, and select <strong>Add binding</strong>. If Cloudflare then offers <strong>Deploy</strong>, select it.</li>
+<li>On your iPhone, open Paperfeed, then <strong>You</strong>, then <strong>Relay</strong>. Enter the address Cloudflare shows for it, which ends in <strong>.workers.dev</strong>, and this password:<br><span class="pw" id="pw"></span></li>
+<li>Tap <strong>Save and test</strong>. It should say "Relay connected, with question AI".</li>
 </ol>
-<p>The password is already inside the code you copy. It was made in this browser and is not sent to anyone. Keep this page open until you finish. To change the password later, select New password, then repeat steps 4 to 7.</p>
+<p>The password is already inside the code you copy. It was made in this browser and is not sent to anyone. Keep this page open until you finish. To change the password later, select New password, then repeat steps 4, 5, 7 and 8.</p>
+<p>The AI uses Cloudflare's free daily allowance, roughly 30 questions a day. On the free plan it stops when that runs out and does not charge you.</p>
 <button class="btn alt" id="fresh">New password</button>
 </main><script>
 {
@@ -23,7 +26,7 @@ let pw = ''; try { pw = localStorage.getItem('paperfeed.relay.setup') || ''; } c
 const set = p => { pw = p; $('pw').textContent = p; try { localStorage.setItem('paperfeed.relay.setup', p); } catch {} };
 set(/^[a-z2-9]{4}(-[a-z2-9]{4}){3}$/.test(pw) ? pw : make());
 $('fresh').onclick = () => { set(make()); $('said').textContent = 'New password made. Copy the code again.'; };
-let code = ''; fetch('relay-worker.js?v=3').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { code = t; $('copy').disabled = false; }).catch(() => $('said').textContent = 'The code could not be loaded. Reload this page.');
+let code = ''; fetch('relay-worker.js?v=7').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { code = t; $('copy').disabled = false; }).catch(() => $('said').textContent = 'The code could not be loaded. Reload this page.');
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(code.replace('__PASSWORD__', pw)); $('said').textContent = 'Copied.'; } catch { $('said').textContent = 'This browser blocked copying. Try another browser.'; } };
 }
 </script></body></html>
