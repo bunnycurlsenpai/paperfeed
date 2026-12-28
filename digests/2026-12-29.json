@@ -1,0 +1,632 @@
+{
+ "date": "2026-12-29",
+ "intro": "Fourteen papers this week, nine of them in Physical Review Physics Education Research. Two bear directly on concept inventories: one shows where simple sum scores go wrong, and another uses a shortened Force Concept Inventory to follow how students' confidence judgments relate to later understanding. Labs also feature several times, from gendered perceptions of group roles to teaching assistants' experiences and a sealed-box circuit experiment. All summaries are based on abstracts only.",
+ "highlights": [
+  {
+   "doi": "10.1103/b6hk-lqbl",
+   "why": "If you use FCI, FMCE or CSEM scores, this affects your analysis: sum scores were substantially inaccurate at high ability in large samples, and the paper tests alternatives."
+  },
+  {
+   "doi": "10.1103/r1p5-15cy",
+   "why": "A three-wave study of 691 students that separates two kinds of metacognitive monitoring and links both to later conceptual understanding. A useful design model for longitudinal work."
+  },
+  {
+   "doi": "10.1103/jy3k-z18z",
+   "why": "It compares self-perceived and peer-recognised contributions for each lab role, which gives a finer picture of gender and recognition in group work."
+  }
+ ],
+ "papers": [
+  {
+   "doi": "10.1103/rz66-w9p9",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "53d2f96699608fc5edfeada1c83377c3790d7143",
+    "title": "Artificial intelligence in college physics education: A critical review and three-level instructional restructuring framework",
+    "authors": [
+     {
+      "authorId": "2005283405",
+      "name": "Xiao-Ping Ma"
+     },
+     {
+      "authorId": "2311988962",
+      "name": "Hui-Ting Li"
+     },
+     {
+      "authorId": "47205161",
+      "name": "H. Piao"
+     },
+     {
+      "authorId": "2586896659",
+      "name": "Xue-Mei Cui"
+     },
+     {
+      "authorId": "2238146082",
+      "name": "Shou Zhang"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-17",
+    "externalIds": {
+     "DOI": "10.1103/rz66-w9p9",
+     "CorpusId": 296025061
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/rz66-w9p9"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "A critical review finds AI strong on text-based physics problems but weaker on multistep modelling and on grading open-ended answers, and proposes an untested framework for redesigning teaching.",
+   "question": "What role should large language models play in college physics teaching? The authors take stock of a fast-moving field and suggest how instruction might be reorganised.",
+   "method": "Critical literature review of core physics education research and AI-in-education publications from 2000 to 2026. The abstract does not say how many papers were included or how they were chosen.",
+   "findings": "Evidence the authors call limited but consistent suggests models such as GPT-4o match or beat the median human gold medallist on text-based competition problems, while gaps remain in multistep modelling and reasoning. AI and human graders agree closely on computational items but diverge noticeably on open-ended qualitative explanations. The authors propose restructuring at three levels: teaching methods, processes and objectives.",
+   "matters": "Useful as a map of the area and a caution about AI grading of conceptual explanations. The framework has not been tested, and the authors describe their evidence as time-bound."
+  },
+  {
+   "doi": "10.1103/r1p5-15cy",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "5cc43e7ea5d29eb23a248d7d593eda876fa5e52a",
+    "title": "Longitudinal relations between metacognitive monitoring and conceptual understanding in Newtonian mechanics",
+    "authors": [
+     {
+      "authorId": "2119316609",
+      "name": "Hai-Bo Yu"
+     },
+     {
+      "authorId": "2317910484",
+      "name": "Ben-Jie Wang"
+     },
+     {
+      "authorId": "8387202",
+      "name": "Zhen-Dong Yang"
+     },
+     {
+      "authorId": "2284030621",
+      "name": "Ting Yu"
+     },
+     {
+      "authorId": "2495358095",
+      "name": "Jin-Zhu Niu"
+     },
+     {
+      "authorId": "2587477344",
+      "name": "Jia Peng"
+     },
+     {
+      "authorId": "82731511",
+      "name": "Rui-Lei Dai"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-17",
+    "externalIds": {
+     "DOI": "10.1103/r1p5-15cy",
+     "CorpusId": 296072819
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/r1p5-15cy"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "High school students whose confidence better matched their correctness tended to show higher conceptual understanding of mechanics at the next measurement.",
+   "question": "Does monitoring your own understanding merely go along with better conceptual understanding, or does it predict later understanding? Earlier evidence was inconclusive.",
+   "method": "Three-wave longitudinal study of 691 high school students during regular Newtonian mechanics units. Confidence judgments on tasks gave two measures: absolute calibration error (how far confidence is from accuracy) and resolution (how well confidence separates right from wrong answers). Understanding was measured with a half-length Force Concept Inventory, Rasch scaled, and analysed with cross-lagged panel models.",
+   "findings": "Larger calibration error was associated with lower later understanding, and higher resolution with higher later understanding, across both intervals. Paths in the other direction, from understanding to later monitoring, varied by measure and interval. Students with different monitoring profiles at the first wave also differed in later understanding. The abstract gives no effect sizes.",
+   "matters": "It supports treating calibration and resolution as separate constructs, using confidence ratings that are simple to add to concept tests. The design shows prediction over time rather than cause, and conceptual change was inferred only indirectly."
+  },
+  {
+   "doi": "10.1103/d5z7-xncr",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "dc9d9ca13b6517309efdb9588b7fd8c597d72ade",
+    "title": "Knowledge networks and core pathways: Comparative analysis of knowledge organization in cross-cultural high school physics textbooks",
+    "authors": [
+     {
+      "authorId": "2187743701",
+      "name": "Min-Wei Xia"
+     },
+     {
+      "authorId": "2312057578",
+      "name": "Xiu-Mei Feng"
+     },
+     {
+      "authorId": "40057532",
+      "name": "Lei Bao"
+     },
+     {
+      "authorId": "2256772141",
+      "name": "Ben-Wei Zhang"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-17",
+    "externalIds": {
+     "DOI": "10.1103/d5z7-xncr",
+     "CorpusId": 296308633
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/d5z7-xncr"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "In mechanics, the Chinese textbooks studied link concepts more densely and build towards energy through work, while the U.S. ones use energy as a hub with several routes.",
+   "question": "How do high school physics textbooks from China and the U.S. organise knowledge internally? Earlier comparisons focused mostly on content coverage and presentation.",
+   "method": "Quantitative comparison of the mechanics content of five Chinese and four U.S. high school textbooks, combining complex network analysis with lag sequential analysis.",
+   "findings": "Chinese textbooks had significantly more links, higher density and higher global efficiency. U.S. textbooks had longer overall paths and more varied clustering and modular structure. Both moved broadly from kinematics to dynamics to conservation laws, but the Chinese books followed a linear force, work, energy route, while the U.S. books also developed a route from force through mass or impulse to momentum.",
+   "matters": "The combined method could be reused for other topics or curricula. With nine textbooks and one domain, and no student data reported in the abstract, it cannot show which organisation helps learning."
+  },
+  {
+   "doi": "10.1103/wtss-7v75",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "5146effa0267b4ac0e87b1eb3b93103ae1c6eefd",
+    "title": "Nature of science understanding in broad-access higher education: The relative associations of university experiences and family science capital among physics undergraduates",
+    "authors": [
+     {
+      "authorId": "11794560",
+      "name": "Wei-Zhao Shi"
+     },
+     {
+      "authorId": "2353891473",
+      "name": "Chun-Ying Zuo"
+     },
+     {
+      "authorId": "2593010684",
+      "name": "Qin-Xuan Zhou"
+     },
+     {
+      "authorId": "2115890123",
+      "name": "Jing-Ying Wang"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-17",
+    "externalIds": {
+     "DOI": "10.1103/wtss-7v75",
+     "CorpusId": 296849367
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/wtss-7v75"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Among physics undergraduates at non-elite Chinese universities, research participation was the university experience most strongly associated with understanding the nature of science.",
+   "question": "How are university experiences and family resources each related to physics undergraduates' understanding of the nature of science? The focus is on broad-access universities, where 55% of the sample came from rural areas.",
+   "method": "Survey of 621 students at three regional institutions, using the Student Understanding of Science and Scientific Inquiry instrument and hierarchical regression.",
+   "findings": "The full model explained 39% of the variance. Undergraduate research had the strongest positive university-level association (β = 0.20, p < .001), while attending academic lectures showed no stable independent link. Science books at home (β = 0.11) and family science communication (β = 0.09) added 5% of unique variance and statistically accounted for the raw rural-urban gap. Maternal education and occupation were more consistently associated than paternal indicators or income.",
+   "matters": "It points to specific home science resources, beyond general socioeconomic status, as worth measuring in equity research. The associations do not show that research participation improves understanding, since students with stronger views of science may seek it out."
+  },
+  {
+   "doi": "10.1103/jy3k-z18z",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "ae9416732c606493d3575bf77f8928e8a771d189",
+    "title": "Gendered perceptions of group mate contributions to physics lab roles",
+    "authors": [
+     {
+      "authorId": "1955894974",
+      "name": "Matthew Dew"
+     },
+     {
+      "authorId": "2366201812",
+      "name": "Andrew Loveridge"
+     },
+     {
+      "authorId": "47575613",
+      "name": "N. Holmes"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1103/jy3k-z18z",
+     "CorpusId": 298245083
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/jy3k-z18z"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "In introductory physics labs, women saw themselves as doing more note-taking and less equipment work than men did, and students generally rated their own contributions above what peers recognised.",
+   "question": "How do students perceive their own and their group mates' contributions to lab roles, and does this depend on gender? Recognition matters for physics identity, and earlier work found women receive less of it.",
+   "method": "Surveys given up to three times in a semester in four introductory and sophomore project-based lab courses at two universities, analysed with hierarchical linear modelling. Roles were equipment, notes, data analysis and managing. The abstract does not say how many students took part.",
+   "findings": "The gap between self-ratings and peer recognition was especially marked in introductory labs for men rating women's equipment use, and for women rating men's note-taking and managing. In the sophomore labs, no gender difference in self-perceived contributions was found. There, men rated other men's managing lower than those men rated themselves.",
+   "matters": "It separates self-perception from peer recognition role by role, giving concrete targets for group-work interventions. These are perceptions, not observed behaviour, and the introductory-sophomore contrast could reflect year, major or lab pedagogy."
+  },
+  {
+   "doi": "10.1103/34nq-f9lm",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "9d0f32ef120827f430f1d574a19394a405bfb528",
+    "title": "What drives students’ intentions to use evaluation strategies in physics problem solving: A perspective from the theory of planned behavior",
+    "authors": [
+     {
+      "authorId": "2602477325",
+      "name": "Mathias Buckinx"
+     },
+     {
+      "authorId": "2480028537",
+      "name": "M. de Cock"
+     },
+     {
+      "authorId": "1804943",
+      "name": "Tom Schrijvers"
+     },
+     {
+      "authorId": "134783916",
+      "name": "T. de Laet"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1103/34nq-f9lm",
+     "CorpusId": 298255412
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/34nq-f9lm"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "First-year students' intention to check their physics answers was tied mainly to whether they saw the strategies as beneficial, more than to social expectations or perceived control.",
+   "question": "Why do students choose to use evaluation strategies such as unit analysis and special-case analysis? Their limited use is well documented, but the reasons are not.",
+   "method": "Mixed-method study based on the Theory of Planned Behavior: questionnaire development, a qualitative elicitation study, then a large survey. Of 911 first-year STEM students who responded, 837 were analysed.",
+   "findings": "Attitude was the strongest predictor of intention; subjective norms and perceived behavioural control were significant but considerably weaker. Beliefs about better understanding and better grades best predicted attitude, and teachers' expectations were the most influential social belief. The model explained a substantial share of the variance, though the abstract gives no figure.",
+   "matters": "It suggests that making the payoff of checking strategies visible may be worth testing in instruction. The study measured intentions, and the abstract does not report whether students actually used the strategies."
+  },
+  {
+   "doi": "10.1103/ng4b-frcr",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "a3043b675012881489247adefa0ca5e912edeaa5",
+    "title": "Graduate teaching assistant experiences in remote asynchronous and in-person introductory physics laboratories",
+    "authors": [
+     {
+      "authorId": "2602355366",
+      "name": "Erin C. Aji"
+     },
+     {
+      "authorId": "10667348",
+      "name": "Angela M. Kelly"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1103/ng4b-frcr",
+     "CorpusId": 298228868
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/ng4b-frcr"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Interviews with 11 graduate teaching assistants point to a need for intensive, sustained training across in-person, remote and studio physics labs.",
+   "question": "What do graduate teaching assistants (GTAs) believe, experience and do when teaching introductory physics labs in different formats?",
+   "method": "Qualitative case study with interviews of 11 GTAs from physics doctoral and master's programmes and a master's-level physics teacher preparation programme. Labs were in-person, asynchronous remote hands-on, or studio physics. Expectancy-value theory and research on GTA preparation framed the study.",
+   "findings": "Four themes emerged: training and support, effective teaching practices, challenges and tensions, and how experiences differed by lab format. The authors highlight sustained training, departments that prioritise teaching, and better GTA communication, feedback and responsiveness to students. The abstract does not spell out how the formats differed.",
+   "matters": "It offers an instructor's view of remote hands-on labs and a motivation framework for studying GTAs. With 11 participants in a case study, the themes may not transfer to other departments."
+  },
+  {
+   "doi": "10.1103/m8hd-np1v",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "eea8b637e722ee874ab91ab98ba08c2689a460b4",
+    "title": "Academic self-concept and attributions among successful and failing physics olympians",
+    "authors": [
+     {
+      "authorId": "2558035303",
+      "name": "Eva Treiber"
+     },
+     {
+      "authorId": "100808417",
+      "name": "I. Neumann"
+     },
+     {
+      "authorId": "34711954",
+      "name": "A. Heinze"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1103/m8hd-np1v",
+     "CorpusId": 298290547
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/m8hd-np1v"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Both successful and unsuccessful Physics Olympiad entrants in Germany explained their results in self-serving ways.",
+   "question": "Can failing to qualify in a science competition harm talented students? The authors looked at how entrants explained their result and at their academic self-concept.",
+   "method": "Participants in the German selection competition for the International Physics Olympiad were measured before and after learning their result. Attributions and self-concept covered both physics and mathematics. The abstract does not say how many took part.",
+   "findings": "A self-serving attribution bias appeared both in those who qualified for the second round and in those who did not. The authors also explored which attributions had a positive indirect relation with self-concept, within and between physics and mathematics. The abstract does not say which ones did, or whether self-concept fell after failing.",
+   "matters": "Relevant to work on identity and talent programmes, particularly for treating mathematics and physics self-concept separately. Entrants are a highly selected group, so the results may not extend to ordinary classrooms."
+  },
+  {
+   "doi": "10.1103/b6hk-lqbl",
+   "issn": "2469-9896",
+   "journal": "Physical Review Physics Education Research",
+   "paper": {
+    "paperId": "8169d1c97f2331f230436ed28fec57ef798bb26a",
+    "title": "Understanding the measurement properties of physics multiple-choice conceptual instruments under different scoring systems",
+    "authors": [
+     {
+      "authorId": "2604643526",
+      "name": "Brett Ballard"
+     },
+     {
+      "authorId": "1490733844",
+      "name": "Elaine Christman"
+     },
+     {
+      "authorId": "2600122335",
+      "name": "Gay Stewart"
+     },
+     {
+      "authorId": "2117147753",
+      "name": "J. Stewart"
+     },
+     {
+      "authorId": "2599698741",
+      "name": "Heather Mei"
+     },
+     {
+      "authorId": "2832788",
+      "name": "A. Heckler"
+     },
+     {
+      "authorId": "145405003",
+      "name": "Rachel Henderson"
+     }
+    ],
+    "venue": "Physical Review Physics Education Research",
+    "year": 2026,
+    "publicationDate": "2026-12-23",
+    "externalIds": {
+     "DOI": "10.1103/b6hk-lqbl",
+     "CorpusId": 298631142
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1103/b6hk-lqbl"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Simple sum scores on widely used physics concept tests become notably inaccurate for high-ability students, and a test-characteristic-curve estimate reduces the problem.",
+   "question": "Is the number of correct answers a good estimate of the understanding a concept inventory measures? Most physics education research studies rely on that simple sum score.",
+   "method": "Item response theory (two-parameter logistic model) applied to the Force Concept Inventory (N = 4187), the Force and Motion Conceptual Evaluation (N = 4689) and two Conceptual Survey of Electricity and Magnetism samples (N = 2280 and 4371), plus simulated models.",
+   "findings": "Sum scores had substantial accuracy and linearity problems at high ability on every instrument, and also at low ability on the FMCE. Weighting items by their discrimination improved prediction only marginally. Using the test characteristic curve generally improved prediction about as much, but also markedly improved linearity and accuracy. In simulations, the share of low-discrimination items was the key property behind large improvements.",
+   "matters": "It bears directly on any study comparing FCI, FMCE or CSEM scores, especially among strong students. The benchmark for ability is itself estimated from the 2PL model, so the conclusions depend on that model being suitable."
+  },
+  {
+   "doi": "10.1119/5.0350133",
+   "issn": "0002-9505",
+   "journal": "American Journal of Physics",
+   "paper": {
+    "paperId": "c4207b9f85329c69e10dd1f80926a351e29e8ac2",
+    "title": "Engaging with the ionosphere: A smartphone-based active learning tool for space plasma science",
+    "authors": [
+     {
+      "authorId": "2879291",
+      "name": "S. Vitale"
+     },
+     {
+      "authorId": "2337393092",
+      "name": "Kevin T. Filip"
+     }
+    ],
+    "venue": "American Journal of Physics",
+    "year": 2026,
+    "publicationDate": "2026-12-23",
+    "externalIds": {
+     "DOI": "10.1119/5.0350133",
+     "CorpusId": 298627407
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1119/5.0350133"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "A phone app called Ionoscope lets students measure the electron content of the ionosphere above them in real time.",
+   "question": "Can ordinary smartphones make space plasma science accessible to students? The ionosphere delays satellite navigation signals, and comparing two frequencies reveals its electron content.",
+   "method": "Description of a teaching tool, not a learning study. The app uses phones whose satellite receivers pick up both the L1 and L5 bands. The abstract reports no student sample or evaluation.",
+   "findings": "The app shows live vertical total electron content alongside educational material. The display is aimed at high school and introductory college students, while downloadable raw time series suit upper-level projects. It is currently available on the Google Play Store.",
+   "matters": "A possible basis for project work or for a study of authentic data in teaching. There is no evidence of learning in the abstract, and students need a suitable dual-frequency phone."
+  },
+  {
+   "doi": "10.1088/1361-6404/aed060",
+   "issn": "0143-0807",
+   "journal": "European Journal of Physics",
+   "paper": {
+    "paperId": "b934a0c18b468e613fb088e485b9ecbbdd967d9a",
+    "title": "A black-box experiment for teaching AC-driven RLC circuits",
+    "authors": [
+     {
+      "authorId": "91397889",
+      "name": "Hendrik Maas"
+     },
+     {
+      "authorId": "2084187996",
+      "name": "G. Friege"
+     }
+    ],
+    "venue": "European Journal of Physics",
+    "year": 2026,
+    "publicationDate": "2026-12-17",
+    "externalIds": {
+     "DOI": "10.1088/1361-6404/aed060",
+     "CorpusId": 298220028
+    },
+    "openAccessPdf": {
+     "url": "https://iopscience.iop.org/article/10.1088/1361-6404/aed060/pdf"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "A sealed-box RLC circuit experiment suited physics undergraduates, but many struggled with instruments and with reading impedance graphs.",
+   "question": "Can a lab on resonant circuits move beyond step-by-step instructions? The aim is to connect existing conceptual knowledge with experimental and problem-solving skills, not to increase conceptual knowledge.",
+   "method": "Students work out the hidden circuit of inductors, capacitors and resistors and find the component values, planning their own measurements. It was tried with 58 undergraduates and evaluated from their work and progress on a three-level problem-solving classification.",
+   "findings": "The authors judge the experiment suitable for physics undergraduates. Students had great difficulty handling instruments, interpreting graphs of impedance against frequency and extracting numbers from them. The authors recommend group work, a task that is not too open-ended, joint discussion and individual support.",
+   "matters": "A ready example of a less scripted lab, with specific difficulties to design around. The abstract mentions no comparison group, so it cannot show an advantage over a conventional lab."
+  },
+  {
+   "doi": "10.1088/1361-6404/aed0f3",
+   "issn": "0143-0807",
+   "journal": "European Journal of Physics",
+   "paper": {
+    "paperId": "b28fa709967eb845bf5f02426dc98dbd7878aac1",
+    "title": "Potential diagnostic targets for university quantum-physics teacher education: response patterns of practising physics teachers",
+    "authors": [
+     {
+      "authorId": "2141714339",
+      "name": "P. Nikolaus"
+     },
+     {
+      "authorId": "2190145117",
+      "name": "Marija Gaurina"
+     }
+    ],
+    "venue": "European Journal of Physics",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1088/1361-6404/aed0f3",
+     "CorpusId": 298248363
+    },
+    "openAccessPdf": {
+     "url": "https://iopscience.iop.org/article/10.1088/1361-6404/aed0f3/pdf"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Practising Croatian physics teachers averaged about 61% on a quantum concept survey, with weak spots when wavelength had to be linked to changing potential energy.",
+   "question": "Which quantum ideas should university teacher education check for? The authors used the responses of experienced teachers to identify candidates.",
+   "method": "The 25-item Quantum Physics Conceptual Survey was answered by 142 practising secondary teachers who had taught quantum physics, about 36.7% of Croatia's gymnasium physics teachers. Item-level patterns and exploratory within-person contrasts were analysed, with 141 complete records for total scores.",
+   "findings": "The mean was 15.16 out of 25 (SD = 3.69; KR-20 = 0.71), and agreement with the answer key ranged from 5.6% to 95.1% across items. Agreement was high when the change in de Broglie wavelength was explicit, but fell to 43.7% when wavelength had to be related to changing potential energy. Suggested diagnostic targets are energy-wavelength coordination, slit conditions, and distinguishing propagation, detection and which-path measurement.",
+   "matters": "It gives specific topics to probe in modern-physics courses for future teachers. The contrasts are exploratory and come from practising teachers in one country, so they are potential targets, not confirmed needs of trainees."
+  },
+  {
+   "doi": "10.1080/09500693.2026.2771556",
+   "issn": "0950-0693",
+   "journal": "International Journal of Science Education",
+   "paper": {
+    "paperId": "f375f1e2a4eb8f92b6a2c369e34abe7a365b8dc6",
+    "title": "Belonging and science identity among physics and mathematics undergraduates in the UK: an intersectional mixed-methods study",
+    "authors": [
+     {
+      "authorId": "2603298317",
+      "name": "Toluwalase Akanbi"
+     },
+     {
+      "authorId": "144310373",
+      "name": "Richard Brock"
+     },
+     {
+      "authorId": "69915740",
+      "name": "E. Philippaki"
+     },
+     {
+      "authorId": "102397992",
+      "name": "J. Grube"
+     },
+     {
+      "authorId": "103440768",
+      "name": "Furqaan Yusaf"
+     },
+     {
+      "authorId": "2603298414",
+      "name": "Carl Simela"
+     }
+    ],
+    "venue": "International Journal of Science Education",
+    "year": 2026,
+    "publicationDate": "2026-12-19",
+    "externalIds": {
+     "DOI": "10.1080/09500693.2026.2771556",
+     "CorpusId": 298390866
+    },
+    "openAccessPdf": {
+     "url": "https://www.tandfonline.com/doi/pdf/10.1080/09500693.2026.2771556?needAccess=true"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "At one UK university, peers, staff and study spaces helped some STEM students belong, while others, particularly women and racially minoritised students, described exclusion.",
+   "question": "How do undergraduates, mainly in mathematics and physics, experience belonging, identity and academic confidence? The authors take an intersectional view because the link between belonging and science identity is underexplored from that perspective.",
+   "method": "Mostly qualitative mixed-methods study at one research-intensive university: a survey of 24 students and 14 semi-structured interviews with 12 students, analysed thematically.",
+   "findings": "The survey showed no statistically significant group differences. In interviews, some students found peers, staff and spaces enabling, while others reported stereotypes, gendered and racialised microaggressions and staff who were hard to approach. Identity-affirming peer networks mattered, and the authors link cultures of 'innate brilliance' to belonging and science identity.",
+   "matters": "Useful for its account of how disciplinary culture shapes belonging. A survey of 24 is too small to treat the lack of group differences as evidence that none exist, and it covers one institution."
+  },
+  {
+   "doi": "10.1186/s40594-026-00672-5",
+   "issn": "2196-7822",
+   "journal": "International Journal of STEM Education",
+   "paper": {
+    "paperId": "04ac1a1da3cade3128685f2bff70528f94bacbd2",
+    "title": "In times of unprecedented change, we can count on the stability of one thing: STEM instructors lecturing",
+    "authors": [
+     {
+      "authorId": "4808204",
+      "name": "Naneh Apkarian"
+     },
+     {
+      "authorId": "2140740739",
+      "name": "Talia LaTona-Tequida"
+     },
+     {
+      "authorId": "50851964",
+      "name": "Estrella Johnson"
+     },
+     {
+      "authorId": "65763257",
+      "name": "K. Melhuish"
+     }
+    ],
+    "venue": "International Journal of STEM Education",
+    "year": 2026,
+    "publicationDate": "2026-12-18",
+    "externalIds": {
+     "DOI": "10.1186/s40594-026-00672-5",
+     "CorpusId": 298261360
+    },
+    "openAccessPdf": {
+     "url": "https://doi.org/10.1186/s40594-026-00672-5"
+    },
+    "citationCount": 0
+   },
+   "basis": "abstract",
+   "headline": "Chemistry, physics and mathematics instructors reported largely stable use of lecturing between 2019 and 2025, with no consistent lasting effect of pandemic teaching.",
+   "question": "Did the emergency shift to online teaching in 2020 permanently change how instructors teach? Some predicted lasting change, others a return to old habits.",
+   "method": "Survey data on reported use of didactic lecture in 2019 and 2025 from chemistry, physics and mathematics instructors who taught introductory courses before, during and after the pandemic response. The abstract does not give the sample size.",
+   "findings": "In aggregate, lecturing did not show a lasting change that could be consistently attributed to pandemic teaching. Individual changes were modest but significant and associated with general context and beliefs. The authors argue that pre-pandemic studies of instructional practice remain relevant, and that existing models of instructional change did not accurately explain the disruption's impact.",
+   "matters": "It supports the continued use of pre-2020 data on introductory teaching and questions the idea that disruption drives reform. Lecturing was self-reported, and stable lecture time could hide changes in other practices."
+  }
+ ]
+}
