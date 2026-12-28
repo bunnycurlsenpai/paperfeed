@@ -19,17 +19,24 @@ const icon = {
 const FIELDS = ['Computer Science', 'Medicine', 'Biology', 'Psychology', 'Economics', 'Business', 'Engineering', 'Mathematics', 'Physics', 'Chemistry', 'Materials Science', 'Environmental Science', 'Education', 'Sociology', 'Political Science', 'Law', 'Linguistics', 'Philosophy', 'History', 'Art', 'Geography', 'Geology', 'Agricultural and Food Sciences'];
 const TYPES = [['JournalArticle', 'Journal article'], ['Conference', 'Conference paper'], ['Review', 'Review'], ['MetaAnalysis', 'Meta-analysis'], ['ClinicalTrial', 'Clinical trial'], ['Study', 'Study'], ['CaseReport', 'Case report'], ['Dataset', 'Dataset'], ['Book', 'Book'], ['BookSection', 'Book chapter'], ['Editorial', 'Editorial'], ['LettersAndComments', 'Letter or comment'], ['News', 'News']];
 
+// Journals are followed by ISSN: Semantic Scholar's own journal names mix up similar titles.
+const FOCUS = [['', 'All papers'], ['learn', 'About learning'], ['physics', 'About physics']];
+const FOCUSQ = { learn: 'student OR learning OR teaching OR instruction OR misconceptions', physics: 'physics' };
+const PERSET = [['2469-9896', 'Physical Review Physics Education Research', ''], ['0002-9505', 'American Journal of Physics', 'learn'], ['0143-0807', 'European Journal of Physics', 'learn'], ['0031-9120', 'Physics Education', 'learn'], ['0031-921X', 'The Physics Teacher', 'learn'], ['0022-4308', 'Journal of Research in Science Teaching', 'physics'], ['0036-8326', 'Science Education', 'physics'], ['0950-0693', 'International Journal of Science Education', 'physics'], ['0157-244X', 'Research in Science Education', 'physics'], ['0305-7267', 'Studies in Science Education', ''], ['2196-7822', 'International Journal of STEM Education', 'physics'], ['1059-0145', 'Journal of Science Education and Technology', 'physics'], ['2662-2300', 'Disciplinary and Interdisciplinary Science Education Research', ''], ['0926-7220', 'Science & Education', 'physics'], ['1571-0068', 'International Journal of Science and Mathematics Education', 'physics']];
+const NTU = 'https://go.openathens.net/redirector/ntu.edu.sg?url=';
+
 let toastT;
 function toast(m, ms = 2600) { const t = $('#toast'); try { t.hidePopover(); } catch {} try { t.showPopover(); } catch {} t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ---------- saved state (this browser only) ---------- */
 const KEY = 'paperfeed.v1';
-const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '', relay: '', relayKey: '' });
+const blank = () => ({ setup: false, fields: [], topics: [], authors: [], saved: {}, liked: {}, hidden: {}, pile: {}, seen: {}, log: {}, goal: 5, key: '', relay: '', relayKey: '', journals: [], uni: '' });
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(o) {
-  const b = blank(); if (!isObj(o)) return b; if (o.relay && !/^https:\/\/[^\s?#]+$/.test(o.relay)) o.relay = '';
+  const b = blank(); if (!isObj(o)) return b; if (o.relay && !/^https:\/\/[^\s?#]+$/.test(o.relay)) o.relay = ''; if (o.uni && !/^https:\/\/\S+$/.test(o.uni)) o.uni = '';
   for (const k in b) if (k in o && typeof o[k] === typeof b[k] && Array.isArray(o[k]) === Array.isArray(b[k]) && o[k]) b[k] = o[k];
   b.topics = b.topics.filter(t => typeof t === 'string'); b.fields = b.fields.filter(f => FIELDS.includes(f));
+  b.journals = b.journals.filter(j => isObj(j) && /^\d{4}-\d{3}[\dX]$/.test(j.id) && j.name).map(j => ({ id: j.id, name: String(j.name), focus: FOCUS.some(f => f[0] === j.focus) ? j.focus : '' }));
   b.authors = b.authors.filter(a => isObj(a) && a.id);
   for (const k in b.saved) if (!isObj(b.saved[k]) || !isObj(b.saved[k].paper) || !b.saved[k].paper.paperId) delete b.saved[k];
   for (const k in b.log) if (!Array.isArray(b.log[k])) delete b.log[k];
@@ -42,7 +49,7 @@ function save() {
   pill();
 }
 const P = new Map();                       // every paper met this session
-const put = p => { if (!p || !p.paperId) return null; const m = { ...P.get(p.paperId) }; for (const k in p) if (p[k] != null) m[k] = p[k]; P.set(p.paperId, m); return m; };
+const put = p => { if (!p || !p.paperId) return null; if (p.venue) p.venue = p.venue.replace(/&amp;/g, '&'); const m = { ...P.get(p.paperId) }; for (const k in p) if (p[k] != null) m[k] = p[k]; P.set(p.paperId, m); return m; };
 Object.values(S.saved).forEach(x => put(x.paper));
 
 // How interested you are in a paper, from what you did with it.
@@ -145,12 +152,26 @@ const loading = t => `<div class="status load"><p>${t}</p></div>`;
 const failed = (e, a) => `<div class="status"><p>${esc(e.message)}</p><button class="btn" data-a="${a}">Try again</button></div>`;
 
 /* ---------- feed ---------- */
-const TABS = [['you', 'For you'], ['new', 'Latest'], ['top', 'Highly cited'], ['people', 'Authors you follow']];
+const TABS = [['you', 'For you'], ['new', 'Latest'], ['journals', 'Journals'], ['top', 'Highly cited'], ['people', 'Authors you follow']];
 let feed = null, feedTab = 'you', againSeen = false;
 const field = () => S.fields.join(',');
 function search(label, q, sort, extra) {
   return { label, off: 0, more() { return bulkPage(this, { query: q, sort, fieldsOfStudy: S.topics.length ? field() : '', ...extra }); } };
 }
+async function openAlex(path) {
+  let r; try { r = await fetch('https://api.openalex.org/' + path, { signal: AbortSignal.timeout(20000) }); } catch { /* reported below */ }
+  if (!r?.ok) throw Object.assign(new Error('The journal listing service (OpenAlex) is not answering right now. Try again shortly.'), { busy: true }); return r.json();
+}
+// Newest papers across every followed journal: one listing per focus, then details from Semantic Scholar.
+const journalSource = () => ({ label: 'From a journal you follow', page: 0, by: p => `New in ${p.venue || 'a journal you follow'}`, async more() {
+  const groups = FOCUS.map(([f]) => [f, S.journals.filter(j => j.focus === f).map(j => j.id).slice(0, 50)]).filter(g => g[1].length); let last = true;
+  const found = await Promise.all(groups.map(async ([f, ids]) => {
+    const j = await openAlex('works?' + qs({ filter: `primary_location.source.issn:${ids.join('|')},from_publication_date:${daysAgo(730)},to_publication_date:${iso(new Date())},type:article|review${f ? ',title_and_abstract.search:' + FOCUSQ[f] : ''}`, sort: 'publication_date:desc', 'per-page': 25, page: this.page + 1, select: 'doi' }));
+    if ((j.results || []).length === 25) last = false; return (j.results || []).filter(w => w.doi).map(w => 'DOI:' + w.doi.replace(/^https?:\/\/doi\.org\//i, ''));
+  }));
+  const ids = [...new Set(found.flat())], got = ids.length ? papers(await api('/graph/v1/paper/batch?' + qs({ fields: FULL }), { ids })) : [];
+  this.page++; this.done = last || this.page > 20; return got.sort((a, b) => (b.publicationDate || '').localeCompare(a.publicationDate || ''));
+} });
 function sources(tab) {
   const qsx = S.topics.length ? S.topics : S.fields, out = [], now = iso(new Date());
   const fresh = qsx.map(q => search(`New in ${q}`, q, 'publicationDate:desc', { publicationDateOrYear: `${daysAgo(120)}:${now}` }));
@@ -161,15 +182,15 @@ function sources(tab) {
     this.off += 100; this.done = j.next == null;
     return papers(j.data).sort((x, y) => (y.publicationDate || String(y.year || '')).localeCompare(x.publicationDate || String(x.year || '')));
   } }));
-  if (tab === 'new') return fresh; if (tab === 'top') return top; if (tab === 'people') return people;
+  const jour = S.journals.length ? [journalSource()] : []; if (tab === 'journals') return jour; if (tab === 'new') return fresh; if (tab === 'top') return top; if (tab === 'people') return people;
   const all = [...new Set([...Object.keys(S.liked), ...Taste.liked()])], late = all.slice(-30), early = all.slice(0, -30).sort(() => Math.random() - .5).slice(0, 20), pos = [...early, ...late];
   const rec = pos.length ? [{ label: 'Similar to papers you chose', async more() {
     this.done = true; const j = await api('/recommendations/v1/papers/?' + qs({ fields: BASE, limit: 100 }), { positivePaperIds: pos, negativePaperIds: Object.keys(S.hidden).slice(-50) }); return papers(j.recommendedPapers);
   } }] : [];
   // Weave the kinds together so neighbouring cards differ.
-  for (let i = 0; i < Math.max(qsx.length, people.length); i++) {
+  for (let i = 0; i < Math.max(qsx.length, people.length, jour.length); i++) {
     if (fresh[i]) out.push(fresh[i]); if (i % 2 === 0 && rec[0]) out.push(rec[0]);
-    if (hot[i]) out.push(hot[i]); if (people[i]) out.push(people[i]); if (top[i]) out.push(top[i]);
+    if (hot[i]) out.push(hot[i]); if (i % 2 === 0 && jour[0]) out.push(jour[0]); if (people[i]) out.push(people[i]); if (top[i]) out.push(top[i]);
   }
   return out;
 }
@@ -183,7 +204,7 @@ function stock() {
 function keepStock(f) {
   if (f !== feed || f.tab !== 'you' || againSeen) return;
   const l = f.items.map(x => ({ why: x.why, p: P.get(x.id) })), bufs = [...new Set(f.src)];
-  for (let i = 0; i < 20; i++) for (const b of bufs) if (b.buf?.[i]) l.push({ why: b.why?.[b.buf[i].paperId] || b.label, p: b.buf[i] });
+  for (let i = 0; i < 20; i++) for (const b of bufs) if (b.buf?.[i]) l.push({ why: b.why?.[b.buf[i].paperId] || b.by?.(b.buf[i]) || b.label, p: b.buf[i] });
   try { localStorage.setItem(STOCK, JSON.stringify(l.filter(x => !S.seen[x.p.paperId] && !S.hidden[x.p.paperId]).slice(0, 80))); } catch {}
 }
 function newFeed() { feed = { tab: feedTab, src: sources(feedTab), rot: 0, items: [], ids: new Set(), busy: false, y: 0 };
@@ -196,7 +217,7 @@ function viewFeed() {
   $('#main').innerHTML = `<div class="tabs">${TABS.map(([k, n]) => `<button data-a="tab" data-v="${k}" aria-pressed="${k === feedTab}">${n}</button>`).join('')}</div><div id="list">${feed.items.filter(x => !S.hidden[x.id]).map(x => card(P.get(x.id), x.why, true)).join('')}</div><div id="end"></div>`;
   document.querySelectorAll('#list .card').forEach(c => seenIO.observe(c));
   scrollTo(0, feed.y); endIO.disconnect(); endIO.observe($('#end'));
-  if (!feed.src.length) $('#end').innerHTML = feedTab === 'people' ? '<div class="status"><p>Tap an author\'s name on any paper to follow them. Their papers then appear here.</p></div>' : '<div class="status"><p>Add a topic to fill your feed.</p><a class="btn" href="#you">Add topics</a></div>';
+  if (!feed.src.length) $('#end').innerHTML = feedTab === 'journals' ? '<div class="status"><p>Follow some journals and their newest papers appear here.</p><a class="btn" href="#you">Choose journals</a></div>' : feedTab === 'people' ? '<div class="status"><p>Tap an author\'s name on any paper to follow them. Their papers then appear here.</p></div>' : '<div class="status"><p>Add a topic to fill your feed.</p><a class="btn" href="#you">Add topics</a></div>';
 }
 const nearEnd = () => { const e = $('#end'); return view === 'feed' && e && e.getBoundingClientRect().top < innerHeight + 1200; };
 async function moreFeed() {
@@ -223,7 +244,7 @@ async function moreFeed() {
       let n = 0;
       while (n < 2 && s.buf.length) {
         const p = s.buf.shift(); if (f.ids.has(p.paperId)) continue;
-        const m = ranked ? Taste.why(p) : [], why = (s.why?.[p.paperId] || s.label).split(' · matches ')[0] + (m.length ? ` · matches ${m.join(', ')}` : ''); f.ids.add(p.paperId); f.items.push({ id: p.paperId, why }); n++;
+        const m = ranked ? Taste.why(p) : [], why = (s.why?.[p.paperId] || s.by?.(p) || s.label).split(' · matches ')[0] + (m.length ? ` · matches ${m.join(', ')}` : ''); f.ids.add(p.paperId); f.items.push({ id: p.paperId, why }); n++;
         if (live()) { $('#list').insertAdjacentHTML('beforeend', card(p, why, true)); seenIO.observe($('#list').lastElementChild); }
       }
       keepStock(f);
@@ -346,14 +367,19 @@ function viewYou() {
 <p>A paper counts once you open it, its abstract or its PDF.</p><label class="f" style="max-width:180px">Papers a day<select id="goal">${[1, 2, 3, 5, 8, 10, 15, 20].map(g => `<option${g === S.goal ? ' selected' : ''}>${g}</option>`).join('')}</select></label></section>
 <section class="sec"><h2>What Paperfeed has learned</h2>${learned()}</section>
 <section class="sec"><h2>Topics you follow</h2><p>Specific phrases work best. These drive your feed.</p>${topicForm}${topicChips()}</section>
+<section class="sec"><h2>Journals you follow</h2><p>New papers from these appear in For you and under Journals. For broad journals, keep only the papers about learning or physics.</p>
+${S.journals.map(j => `<div class="jr"><span>${esc(j.name)}</span><select data-j="${esc(j.id)}" aria-label="Papers to show from ${esc(j.name)}">${FOCUS.map(([k, n]) => `<option value="${k}"${k === j.focus ? ' selected' : ''}>${n}</option>`).join('')}</select><button data-a="deljournal" data-id="${esc(j.id)}" aria-label="Unfollow ${esc(j.name)}">×</button></div>`).join('')}
+${PERSET.some(x => !S.journals.some(j => j.id === x[0])) ? `<p style="margin-top:14px"><button class="btn" data-a="perset">Add the physics education set (${PERSET.filter(x => !S.journals.some(j => j.id === x[0])).length})</button></p>` : ''}
+<form id="jf" class="row" style="margin-top:14px"><input id="jq" aria-label="Find another journal" placeholder="Find another journal"><button class="btn alt">Find</button></form><div id="jres"></div></section>
 <section class="sec"><h2>Fields</h2><p>Keeps topics within these fields. Choose none to include everything.</p><div class="chips">${pick(FIELDS, S.fields, 'field')}</div></section>
 <section class="sec"><h2>Authors you follow</h2>${S.authors.length ? `<div class="chips">${S.authors.map(a => `<button class="chip" data-a="author" data-id="${esc(a.id)}" data-n="${esc(a.name)}">${esc(a.name)}</button>`).join('')}</div>` : '<p>Tap an author on any paper, or search for them by name.</p>'}</section>
 ${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<section class="sec"><h2>Put this on your Home Screen</h2><p>In Safari, tap the Share button, then Add to Home Screen. Do this before you build up a library: the Home Screen app keeps its own separate data.</p></section>' : ''}
 <section class="sec"><h2>Semantic Scholar access key</h2><p>Optional. Without one you share a busy free service and may see waits. Request a free key from <a href="https://www.semanticscholar.org/product/api#api-key-form" target="_blank" rel="noopener">Semantic Scholar</a> and paste it here. It stays in this browser and is sent only to Semantic Scholar.</p><form id="kf" class="row"><input id="key" type="password" autocomplete="off" aria-label="Access key" value="${esc(S.key)}"><button class="btn">Save</button></form></section>
+<section class="sec"><h2>University access</h2><p>${S.uni ? 'On. When a paper is not free, Read offers a link that signs you in through your university library.' : 'Opens paywalled papers through your university library. You sign in on the university\'s own page; Paperfeed never sees your password.'}</p>${S.uni ? '' : '<p><button class="btn" data-a="ntu">Use NTU Singapore</button></p>'}<form id="uf"><label class="f">Library link prefix<input id="uni" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…?url=" value="${esc(S.uni)}"></label><button class="btn alt" style="margin-top:12px">Save</button></form></section>
 <section class="sec"><h2>PDF relay</h2><p>${S.relay ? 'Connected. Read now also fetches free PDFs from publisher and university sites.' : 'Lets Read open many more free PDFs, through a small helper on your own free Cloudflare account. <a href="relay.html" target="_blank" rel="noopener">Set it up</a> on a computer, then enter its address and password here.'}</p><form id="rf"><label class="f">Address<input id="rurl" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(S.relay)}"></label><label class="f" style="margin:12px 0">Password<input id="rkey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(S.relayKey)}"></label><button class="btn">Save and test</button></form></section>
 <section class="sec"><h2>Adding papers to Paperpile</h2><p>Tap Paperpile on any paper and pick the Paperpile app from the list your iPhone shows. If it is not there, swipe the row of apps to the end, tap More and switch Paperpile on.</p></section>
 <section class="sec"><h2>Backup</h2><p>Your topics, library and notes live only in this browser. Download a backup now and then, or to move to another device. Your access key and relay password are not included.</p><div class="row"><button class="btn alt" data-a="backup">Download backup</button><button class="btn alt" data-a="restore">Restore backup</button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
-<p class="meta" style="padding:20px 0">Version 3. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
+<p class="meta" style="padding:20px 0">Version 4. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
 }
 function viewSetup() {
   $('#main').innerHTML = `<section class="sec"><h1>What do you want to keep up with?</h1><p>Add a few topics the way you would type them into a search. Three to six makes a good mix.</p>${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<p><strong>On iPhone, install it first:</strong> in Safari tap Share, then Add to Home Screen, and set up your topics in the app that appears there.</p>' : ''}${topicForm}${topicChips()}</section>
@@ -378,6 +404,13 @@ async function abstractFor(me, p) {
   if (!p.abstract) try { const x = await Reader.record(p); if (x?.abstractText) { p.abstract = new DOMParser().parseFromString(x.abstractText, 'text/html').body.textContent; p.absFrom = 'Europe PMC'; } } catch {}
   put(p); if (me === sheet && $('#ab')) $('#ab').textContent = p.abstract || 'No abstract is available for this paper from Semantic Scholar, OpenAlex or Europe PMC.';
 }
+// The library login wants the publisher's own address where we can work it out; DOI links sometimes fail there.
+function uniLink(p) {
+  const d = p.externalIds?.DOI; if (!S.uni || !d) return ''; const e = encodeURI(d);
+  const at = /^10\.1007\/s\d/.test(d) ? 'https://link.springer.com/article/' : /^10\.1080\//.test(d) ? 'https://www.tandfonline.com/doi/full/' : /^10\.(1002|1111)\//.test(d) ? 'https://onlinelibrary.wiley.com/doi/' : /^10\.1088\//.test(d) ? 'https://iopscience.iop.org/article/' : /^10\.(1177|3102)\//.test(d) ? 'https://journals.sagepub.com/doi/' : 'https://doi.org/';
+  return S.uni + encodeURIComponent(at + e);
+}
+const uniName = () => S.uni === NTU ? 'NTU' : 'your university';
 /* ---------- reader ---------- */
 const POS = 'paperfeed.pos.v1'; let pos = {}; try { pos = JSON.parse(localStorage.getItem(POS)) || {}; } catch {}
 let size = 18; try { size = +localStorage.getItem('paperfeed.size') || 18; } catch {}
@@ -395,7 +428,7 @@ async function showReader(id) {
   await abstractFor(me, p); if (me !== sheet) return; const url = pdfOf(p);
   me.refs = full?.refs || {}; me.text = true;
   $('#sb').innerHTML = `<div class="doc" style="font-size:${size}px"><h1>${esc(p.title)}</h1><p class="by">${byline(p, 30)}</p><p class="meta">${meta(p)}</p>
-${full ? '' : `<div class="note"><strong>${slow ? 'Europe PMC has this article but is not answering right now.' : url ? "This PDF can't be shown inside Paperfeed." : 'No free full text was found for this paper.'}</strong><p>${url ? (S.relay ? 'Its website refused the relay too. ' : 'Its website blocks other apps, or did not respond. ') + 'Open it below. To read it here instead, save it to Files, come back and choose it.' : 'If you have access through your university, get the PDF from the publisher, save it to Files, then choose it here.'}</p><div class="row">${slow ? '<button class="btn" data-a="retryread">Try again</button>' : ''}${url || p.externalIds?.DOI ? `<a class="btn" data-a="read" data-id="${esc(id)}" href="${esc(url || 'https://doi.org/' + encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">${url ? 'Open PDF' : 'Open publisher page'}</a>` : ''}<button class="btn alt" data-a="pickpdf">Choose a PDF</button></div><input id="pdffile" type="file" accept="application/pdf,.pdf" hidden></div>`}
+${full ? '' : `<div class="note"><strong>${slow ? 'Europe PMC has this article but is not answering right now.' : url ? "This PDF can't be shown inside Paperfeed." : 'No free full text was found for this paper.'}</strong><p>${url ? (S.relay ? 'Its website refused the relay too. ' : 'Its website blocks other apps, or did not respond. ') + 'Open it below. To read it here instead, save it to Files, come back and choose it.' : uniLink(p) ? '' : 'If you have access through your university, turn on University access under You.'}</p>${uniLink(p) ? `<p>Open it through ${uniName()}, sign in if asked, and open the PDF there. Then tap Share to send it to Paperpile, or Save to Files and choose it here to read it in Paperfeed.</p>` : ''}<div class="row">${slow ? '<button class="btn" data-a="retryread">Try again</button>' : ''}${uniLink(p) ? `<a class="btn" data-a="read" data-id="${esc(id)}" href="${esc(uniLink(p))}" target="_blank" rel="noopener">Open through ${uniName()}</a>` : ''}${url || p.externalIds?.DOI ? `<a class="btn ${uniLink(p) ? 'alt' : ''}" data-a="read" data-id="${esc(id)}" href="${esc(url || 'https://doi.org/' + encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">${url ? 'Open PDF' : 'Open publisher page'}</a>` : ''}<button class="btn alt" data-a="pickpdf">Choose a PDF</button></div><input id="pdffile" type="file" accept="application/pdf,.pdf" hidden></div>`}
 <h2>Abstract</h2><p>${p.abstract ? esc(p.abstract) : 'No abstract is available for this paper.'}</p>${full?.html || ''}</div>`;
   if (full) resume(me, id);
 }
@@ -412,7 +445,7 @@ function resize(n) {
 function paperHtml(p) {
   const id = esc(p.paperId), x = S.saved[p.paperId];
   return `<h1 style="font-size:28px">${esc(p.title)}</h1><p class="by">${byline(p, 30)}</p><p class="meta">${meta(p)}</p>${p.tldr?.text ? `<p class="tldr"><span>${esc(p.tldr.text)}</span></p>` : ''}<h2 class="abh">Abstract</h2><p class="abs" id="ab">${p.abstract ? esc(p.abstract) : 'Looking for the abstract…'}</p>
-${acts(p)}<div class="acts quiet"><a href="${esc(pageOf(p))}" target="_blank" rel="noopener">Semantic Scholar</a>${p.externalIds?.DOI ? `<a href="https://doi.org/${esc(encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">Publisher</a>` : ''}<button data-a="cite" data-id="${id}">Copy citation</button><button data-a="share" data-id="${id}">Share</button></div>
+${acts(p)}<div class="acts quiet"><a href="${esc(pageOf(p))}" target="_blank" rel="noopener">Semantic Scholar</a>${p.externalIds?.DOI ? `<a href="https://doi.org/${esc(encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">Publisher</a>` : ''}${uniLink(p) ? `<a href="${esc(uniLink(p))}" target="_blank" rel="noopener">Via ${uniName()}</a>` : ''}<button data-a="cite" data-id="${id}">Copy citation</button><button data-a="share" data-id="${id}">Share</button></div>
 <div id="nb" ${x ? '' : 'hidden'}><label class="f">Your notes<textarea id="note" data-id="${id}">${esc(x?.note)}</textarea></label></div>
 <div class="tabs" style="margin-top:20px">${[['similar', 'Similar'], ['citations', 'Cited by'], ['references', 'References']].map(([k, n]) => `<button data-a="rel" data-v="${k}" aria-pressed="${k === 'similar'}">${n}</button>`).join('')}</div><div id="rel"></div>`;
 }
@@ -483,6 +516,10 @@ const A = {
     if (navigator.share) { try { await navigator.share({ url }); } catch { return; } } else await copy(url, "Link copied. Paste it into Paperpile's Add Papers search.");
     S.pile[id] = 2; save(); learn(id); document.querySelectorAll('[data-a=pile]').forEach(e => { if (e.dataset.id === id) e.outerHTML = pileBtn(id); });
   },
+  ntu: () => { S.uni = NTU; save(); redraw(); toast('NTU access is on.'); },
+  perset: () => { for (const [id, name, focus] of PERSET) if (!S.journals.some(j => j.id === id)) S.journals.push({ id, name, focus }); resetFeed(); redraw(); toast('Journals added to your feed.'); },
+  deljournal: b => { S.journals = S.journals.filter(j => j.id !== b.dataset.id); resetFeed(); redraw(); },
+  addjournal: b => { if (!S.journals.some(j => j.id === b.dataset.id)) S.journals.push({ id: b.dataset.id, name: b.dataset.n, focus: '' }); resetFeed(); redraw(); toast('Journal added.'); },
   mute: b => { Taste.mute(b.dataset.v); resetFeed(); redraw(); },
   addsug: b => { if (addTopic(b.dataset.v)) { redraw(); toast(`Following "${b.dataset.v}".`); } },
   bibin: () => $('#bibfile').click(),
@@ -517,6 +554,11 @@ const A = {
   cite: async b => { const id = b.dataset.id; try { if (!P.get(id)?.citationStyles) { toast('Fetching the citation…'); put((await api('/graph/v1/paper/batch?fields=paperId,citationStyles', { ids: [id] }))[0]); } const c = P.get(id)?.citationStyles?.bibtex; c ? copy(c, 'BibTeX citation copied.') : toast('No citation is listed for this paper.'); } catch (e) { toast(e.message); } },
   share: b => { const p = P.get(b.dataset.id), url = pageOf(p); if (navigator.share) navigator.share({ title: p.title, url }).catch(() => {}); else copy(url, 'Link copied.'); }
 };
+async function findJournal() {
+  const q = $('#jq').value.trim(), box = $('#jres'); if (!q) return; box.innerHTML = loading('Looking…');
+  try { const l = ((await openAlex('sources?' + qs({ search: q, filter: 'type:journal', 'per-page': 8, select: 'issn_l,display_name,host_organization_name,works_count' }))).results || []).filter(x => x.issn_l && !S.journals.some(j => j.id === x.issn_l));
+    box.innerHTML = l.map(x => `<div class="jr"><span>${esc(x.display_name)}<small>${esc(x.host_organization_name || '')}</small></span><button class="btn alt" data-a="addjournal" data-id="${esc(x.issn_l)}" data-n="${esc(x.display_name)}">Follow</button></div>`).join('') || '<p>No other journal by that name.</p>'; } catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; }
+}
 async function connectRelay() {
   const raw = $('#rurl').value.trim(), key = $('#rkey').value.trim().toLowerCase();
   if (!raw) { S.relay = S.relayKey = ''; save(); redraw(); return toast('Relay removed.'); }
@@ -536,6 +578,8 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'tf') { if (addTopic($('#topic').value)) { redraw(); $('#topic').focus(); } }
   if (e.target.id === 'sf') { grab(); $('#q').blur(); startSearch(); }
   if (e.target.id === 'rf') connectRelay();
+  if (e.target.id === 'jf') findJournal();
+  if (e.target.id === 'uf') { const v = $('#uni').value.trim(); if (v && !/^https:\/\/[^\s/]+\.\S+=$/.test(v)) toast('A library prefix starts with https:// and ends with url='); else { S.uni = v; save(); redraw(); toast(v ? 'University access saved.' : 'University access is off.'); } }
   if (e.target.id === 'kf') { S.key = $('#key').value.trim(); save(); toast(S.key ? 'Key saved in this browser.' : 'Key removed.'); }
 });
 document.addEventListener('input', e => {
@@ -543,6 +587,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'note') { const x = S.saved[e.target.dataset.id]; if (x) { x.note = e.target.value; save(); } }
 });
 document.addEventListener('change', async e => {
+  if (e.target.dataset.j) { const j = S.journals.find(x => x.id === e.target.dataset.j); if (j) { j.focus = e.target.value; resetFeed(); } }
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); redraw(); }
   if (e.target.id === 'sort') { grab(); if (F.q) startSearch(); }
   if (e.target.id === 'bibfile' && e.target.files[0]) importBib(await e.target.files[0].text());

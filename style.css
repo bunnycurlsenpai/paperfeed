@@ -113,3 +113,4 @@ label.f>*{margin-top:5px;font-weight:400}
 .reading:has(.pages){padding-inline:0;max-width:none}.reading:has(.pages) .rbar{padding-inline:16px}
 #sb:has(.pages){overflow-x:auto;background:var(--fill)}.pages{margin:auto}.pg{background:#fff;margin-bottom:8px;width:100%}.pg canvas{display:block;width:100%;height:100%}
 .note .alt{background:var(--bg)}
+.jr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.jr span{flex:1;font-size:15px;line-height:1.35}.jr small{display:block;color:var(--soft);font-size:13px}.jr select{width:auto;font-size:16px;padding:6px 8px;max-width:150px}.jr>button:not(.btn){width:44px;height:44px;font-size:22px;color:var(--soft)}
