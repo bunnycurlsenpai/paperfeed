@@ -120,3 +120,4 @@ label.f>*{margin-top:5px;font-weight:400}
 .dgj{padding-top:34px}.dgj>h2{font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:8px}
 summary{color:var(--pen);font-weight:500;padding:12px 0;cursor:pointer}dl{margin:0 0 8px}dt{font-weight:600;margin-top:12px}dt:first-child{margin-top:0}dd{margin:2px 0 0}
 .grp{font-size:22px;border-bottom:2px solid var(--ink);padding:26px 0 8px;margin:0}.eg{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;background:var(--fill);border-radius:10px;color:var(--pen)}#af .btn{margin-top:14px}#af .chips{margin-top:12px}.how{margin-top:8px}.how p{margin:0 0 8px}
+#keep{white-space:nowrap;padding:10px 6px}

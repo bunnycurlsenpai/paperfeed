@@ -78,6 +78,14 @@ const Reader = (() => {
       const j = await r.json(), l = [j.best_oa_location, ...(j.locations || [])].filter(x => x?.is_oa); return [...l.map(x => x.pdf_url), ...l.map(x => x.landing_page_url)].filter(Boolean);
     } catch { return []; }
   }
+  // The PDF itself, for saving a paper that is shown as an article.
+  async function file(p, tick, relay) {
+    const x = p.externalIds || {}, u = web(p.openAccessPdf?.url), list = [x.ArXiv && 'https://arxiv.org/pdf/' + encodeURI(x.ArXiv), u].filter(Boolean).map(a => [a]);
+    if (relay) for (const c of [u, ...await copies(p)].filter(web)) list.push([c, relay]);
+    const tried = new Set();
+    for (const [a, r] of list) { const s = a.replace(/^http:/i, 'https:'), k = s + !!r; if (tried.has(k)) continue; if (tried.size > 6) break; tried.add(k); try { return await bytes(s, tick, r); } catch { /* next copy */ } }
+    return null;
+  }
   /* Finds readable full text for a paper: {html,refs} or {pdf} or null. */
   const recent = new Map();                            // articles already opened, so reopening is instant
   async function find(p, tick, relay) {
@@ -127,5 +135,5 @@ const Reader = (() => {
     size(); wrap.querySelectorAll('.pg').forEach(e => io.observe(e));
     return { pages: doc.numPages, zoom(d) { z = Math.max(1, Math.min(4, z + d * .5)); size(); [...live.keys()].forEach(drop); io.disconnect(); wrap.querySelectorAll('.pg').forEach(e => io.observe(e)); return z; }, close() { dead = true; io.disconnect(); [...live.keys()].forEach(drop); doc.loadingTask?.destroy(); } };
   }
-  return { record, article, find, pdf };
+  return { record, article, find, file, pdf };
 })();

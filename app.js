@@ -459,7 +459,7 @@ ${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<section c
 <section class="sec"><h2>Relay</h2><p>${S.relay ? 'Connected. Read also fetches free PDFs from publisher and university sites. ' + (S.ai ? 'Question AI is on, under Search.' : 'Question AI is off. <a href="relay.html" target="_blank" rel="noopener">Update your relay</a> to switch it on, then tap Save and test.') : 'Lets Read open many more free PDFs and adds AI to Ask a question, through a small helper on your own free Cloudflare account. <a href="relay.html" target="_blank" rel="noopener">Set it up</a> on a computer, then enter its address and password here.'}</p><form id="rf"><label class="f">Address<input id="rurl" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://….workers.dev" value="${esc(S.relay)}"></label><label class="f" style="margin:12px 0">Password<input id="rkey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(S.relayKey)}"></label><button class="btn">Save and test</button></form></section>
 <section class="sec"><h2>Adding papers to Paperpile</h2><p>Tap Paperpile on any paper and pick the Paperpile app from the list your iPhone shows. If it is not there, swipe the row of apps to the end, tap More and switch Paperpile on.</p></section>
 <section class="sec"><h2>Backup</h2><p>Your topics, library and notes live only in this browser. Download a backup now and then, or to move to another device. Your access key and relay password are not included.</p><div class="row"><button class="btn alt" data-a="backup">Download backup</button><button class="btn alt" data-a="restore">Restore backup</button></div><input id="file" type="file" accept="application/json,.json" hidden></section>
-<p class="meta" style="padding:20px 0">Version 7. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
+<p class="meta" style="padding:20px 0">Version 8. Paper data from <a href="https://www.semanticscholar.org" target="_blank" rel="noopener">Semantic Scholar</a>, with abstracts and full text from OpenAlex, Europe PMC and arXiv.</p>`;
 }
 function viewSetup() {
   $('#main').innerHTML = `<section class="sec"><h1>What do you want to keep up with?</h1><p>Add a few topics the way you would type them into a search. Three to six makes a good mix.</p>${/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone ? '<p><strong>On iPhone, install it first:</strong> in Safari tap Share, then Add to Home Screen, and set up your topics in the app that appears there.</p>' : ''}${topicForm}${topicChips()}</section>
@@ -496,7 +496,7 @@ const POS = 'paperfeed.pos.v1'; let pos = {}; try { pos = JSON.parse(localStorag
 let size = 18; try { size = +localStorage.getItem('paperfeed.size') || 18; } catch {}
 async function showReader(id) {
   const me = sheet = { read: id }; let p = P.get(id);
-  openSheet(loading('Finding the full text…')); $('.close').innerHTML = `<button class="link" data-a="back">Back</button><span id="rn"></span><button class="btn alt" data-a="smaller" aria-label="Smaller">−</button><button class="btn alt" data-a="bigger" aria-label="Bigger">+</button>`; $('.close').classList.add('rbar'); $('#sheetin').classList.add('reading');
+  openSheet(loading('Finding the full text…')); $('.close').innerHTML = `<button class="link" data-a="back">Back</button><span id="rn"></span><button class="link" id="keep" data-a="keeppdf" hidden>Save PDF</button><button class="btn alt" data-a="smaller" aria-label="Smaller">−</button><button class="btn alt" data-a="bigger" aria-label="Bigger">+</button>`; $('.close').classList.add('rbar'); $('#sheetin').classList.add('reading');
   try { if (!p?.externalIds) p = put(await api(`/graph/v1/paper/${encodeURIComponent(id)}?` + qs({ fields: FULL }))); } catch (e) { if (me === sheet) $('#sb').innerHTML = `<div class="status"><p>${esc(e.message)}</p></div>`; return; }
   if (me !== sheet) return;
   // Something to read while the full text is on its way.
@@ -510,10 +510,27 @@ async function showReader(id) {
   $('#sb').innerHTML = `<div class="doc" style="font-size:${size}px"><h1>${esc(p.title)}</h1><p class="by">${byline(p, 30)}</p><p class="meta">${meta(p)}</p>
 ${full ? '' : `<div class="note"><strong>${slow ? 'Europe PMC has this article but is not answering right now.' : url ? "This PDF can't be shown inside Paperfeed." : 'No free full text was found for this paper.'}</strong><p>${url ? (S.relay ? 'Its website refused the relay too. ' : 'Its website blocks other apps, or did not respond. ') + 'Open it below. To read it here instead, save it to Files, come back and choose it.' : uniLink(p) ? '' : 'If you have access through your university, turn on University access under You.'}</p>${uniLink(p) ? `<p>Open it through ${uniName()}, sign in if asked, and open the PDF there. Then tap Share to send it to Paperpile, or Save to Files and choose it here to read it in Paperfeed.</p>` : ''}<div class="row">${slow ? '<button class="btn" data-a="retryread">Try again</button>' : ''}${uniLink(p) ? `<a class="btn" data-a="read" data-id="${esc(id)}" href="${esc(uniLink(p))}" target="_blank" rel="noopener">Open through ${uniName()}</a>` : ''}${url || p.externalIds?.DOI ? `<a class="btn ${uniLink(p) ? 'alt' : ''}" data-a="read" data-id="${esc(id)}" href="${esc(url || 'https://doi.org/' + encodeURI(p.externalIds.DOI))}" target="_blank" rel="noopener">${url ? 'Open PDF' : 'Open publisher page'}</a>` : ''}<button class="btn alt" data-a="pickpdf">Choose a PDF</button></div><input id="pdffile" type="file" accept="application/pdf,.pdf" hidden></div>`}
 <h2>Abstract</h2><p>${p.abstract ? esc(p.abstract) : 'No abstract is available for this paper.'}</p>${full?.html || ''}</div>`;
-  if (full) resume(me, id);
+  if (full) { $('#keep').hidden = false; resume(me, id); }
+}
+const fileName = p => { const a = p?.authors || [], who = a[0]?.name.split(/\s+/).pop(), t = [who && who + (a.length > 1 ? ' et al.' : ''), p?.year].filter(Boolean).join(' '); return ((t ? t + ' - ' : '') + (p?.title || 'Paper')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).trim() + '.pdf'; };
+async function keepPdf() {
+  const me = sheet, p = P.get(me.read), b = $('#keep'); if (me.getting) return;
+  if (!me.file) {
+    me.getting = true; b.textContent = 'Fetching…'; const d = await Reader.file(p, t => { if (me === sheet) b.textContent = t; }, S.relay && { url: S.relay, key: S.relayKey }).catch(() => null);
+    me.getting = false; if (me !== sheet) return; b.textContent = 'Save PDF';
+    if (!d) return toast(pdfOf(p) ? 'The PDF could not be fetched here. Open the paper page and use Open PDF instead.' : 'No free PDF was found for this paper.', 6000);
+    me.file = new Blob([d], { type: 'application/pdf' });
+  }
+  const file = new File([me.file], fileName(p), { type: 'application/pdf' });
+  // On iPhone the share sheet holds Save to Files; a browser on a computer just downloads.
+  if ((navigator.standalone || /iPhone|iPad|Android/i.test(navigator.userAgent)) && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') return toast('The PDF is ready. Tap Save PDF once more.', 5000); }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 async function drawPdf(me, data, id) {
-  try { const v = await Reader.pdf(data, $('#sb'), $('#sheet'), 1); if (me !== sheet) return v.close(); me.pdf = v; shut = () => v.close(); $('#rn').textContent = `${v.pages} page${v.pages === 1 ? '' : 's'}`; resume(me, id); }
+  me.file = new Blob([data], { type: 'application/pdf' });   // a copy, because the viewer takes over the original
+  try { const v = await Reader.pdf(data, $('#sb'), $('#sheet'), 1); if (me !== sheet) return v.close(); me.pdf = v; shut = () => v.close(); $('#rn').textContent = `${v.pages} page${v.pages === 1 ? '' : 's'}`; $('#keep').hidden = false; resume(me, id); }
   catch { if (me === sheet) $('#sb').innerHTML = '<div class="status"><p>That PDF could not be opened.</p></div>'; }
 }
 function resume(me, id) { const d = $('#sheet'); if (pos[id] > .02) { d.scrollTop = pos[id] * d.scrollHeight; toast('Picked up where you left off.'); } me.track = true; }
@@ -589,7 +606,7 @@ const A = {
   read: b => markRead(b.dataset.id, 2),
   fulltext: b => goto('read-' + encodeURIComponent(b.dataset.id)),
   retryread: () => showReader(sheet.read),
-  bigger: () => resize(1), smaller: () => resize(-1), pickpdf: () => $('#pdffile').click(),
+  keeppdf: () => keepPdf(), bigger: () => resize(1), smaller: () => resize(-1), pickpdf: () => $('#pdffile').click(),
   cited: b => { const x = sheet?.refs?.[b.dataset.r]; if (x) toast(x.t, 6000); },
   pile: async b => {
     const id = b.dataset.id, p = P.get(id), x = p.externalIds || {}, url = x.DOI ? 'https://doi.org/' + encodeURI(x.DOI) : x.ArXiv ? 'https://arxiv.org/abs/' + encodeURI(x.ArXiv) : pageOf(p);
